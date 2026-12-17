@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { profile } from '../../data/profile'
 import { marquee } from '../../data/skills'
@@ -7,6 +7,7 @@ import { ui } from '../../i18n/ui'
 import { asset } from '../../lib/asset'
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from '../../lib/motion'
 import { stagger } from '../../lib/reveal'
+import { useTheme } from '../../lib/theme'
 import type { AgentNetwork } from '../hero/network'
 import { ArrowIcon, DownloadIcon, GitHubIcon, LinkedInIcon, PinIcon } from '../Icons'
 import { TechLogo } from '../TechLogo'
@@ -14,7 +15,7 @@ import { techIcon } from '../../lib/techIcons'
 import './hero.css'
 
 /**
- * Bannière : toujours sombre (data-theme="dark"), quel que soit le thème du site.
+ * Bannière : suit le thème du site (fond blanc en clair, nuit en sombre).
  * Au centre du réseau WebGL, la photo joue l'orchestrateur ; le réseau se forme à l'ouverture,
  * suit la souris et se disperse au défilement.
  */
@@ -24,6 +25,15 @@ export default function Hero() {
   const root = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const ring = useRef<HTMLDivElement>(null)
+  const netRef = useRef<AgentNetwork | null>(null)
+  const { theme } = useTheme()
+  const themeRef = useRef(theme)
+
+  // Bascule clair/sombre sans recréer la scène.
+  useEffect(() => {
+    themeRef.current = theme
+    netRef.current?.setLight(theme === 'light')
+  }, [theme])
 
   useGSAP(
     () => {
@@ -47,7 +57,8 @@ export default function Hero() {
       import('../hero/network').then(({ AgentNetwork }) => {
         if (disposed || !canvas.current) return
         try {
-          net = new AgentNetwork(canvas.current, { reducedMotion: reduced, onPulse: pulse })
+          net = new AgentNetwork(canvas.current, { reducedMotion: reduced, light: themeRef.current === 'light', onPulse: pulse })
+          netRef.current = net
         } catch {
           root.current?.classList.add('no-webgl')
           return
@@ -81,13 +92,14 @@ export default function Hero() {
         disposed = true
         cleanups.forEach((f) => f())
         net?.dispose()
+        netRef.current = null
       }
     },
     { scope: root },
   )
 
   return (
-    <header className="hero" id="top" ref={root} data-theme="dark">
+    <header className="hero" id="top" ref={root}>
       <div className="hero-bg" aria-hidden="true" />
 
       <div className="hero-stage" aria-hidden="true">

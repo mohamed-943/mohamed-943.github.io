@@ -10,6 +10,11 @@ const CYAN = new THREE.Color('#6ea8ff')
 const CYAN_2 = new THREE.Color('#8fd3ff')
 const ICE = new THREE.Color('#e3ecff')
 const AMBER = new THREE.Color('#ff9a52')
+// Thème clair : mêmes rôles, teintes foncées lisibles sur fond blanc
+const L_AGENT = new THREE.Color('#1e3a8a')
+const L_TOOL = new THREE.Color('#1d4ed8')
+const L_DATA = new THREE.Color('#3b82f6')
+const L_ALERT = new THREE.Color('#ea580c')
 
 // Générateur pseudo-aléatoire déterministe : le réseau est identique à chaque visite.
 function mulberry32(seed: number) {
@@ -54,6 +59,7 @@ const revealGLSL = /* glsl */ `
 
 export interface NetworkOptions {
   reducedMotion: boolean
+  light?: boolean
   onPulse?: () => void
 }
 
@@ -69,7 +75,10 @@ export class AgentNetwork {
     uScatter: { value: 0 },
     uFade: { value: 1 },
     uPixelRatio: { value: 1 },
+    uLight: { value: 0 },
   }
+  private materials: THREE.ShaderMaterial[] = []
+  private light = false
   private packets: Packet[] = []
   private packetGeo!: THREE.BufferGeometry
   private pointer = new THREE.Vector2()
@@ -94,11 +103,14 @@ export class AgentNetwork {
     this.scene.add(this.group)
     this.group.rotation.set(0.32, -0.4, 0.08)
 
+    this.light = !!opts.light
+    this.uniforms.uLight.value = this.light ? 1 : 0
     this.buildNodes()
     this.buildPoints()
     this.buildLines()
     this.buildPackets()
     this.updatePackets(0, 0)
+    this.applyBlending()
 
     this.ro = new ResizeObserver(() => this.resize())
     this.ro.observe(canvas)
@@ -164,18 +176,21 @@ export class AgentNetwork {
     const n = this.nodes.length - 1
     const pos = new Float32Array(n * 3)
     const col = new Float32Array(n * 3)
+    const colLight = new Float32Array(n * 3)
     const size = new Float32Array(n)
     const seed = new Float32Array(n)
     this.nodes.slice(1).forEach((node, i) => {
       node.pos.toArray(pos, i * 3)
       const c = node.alert ? AMBER : node.layer === 1 ? ICE : node.layer === 2 ? CYAN_2 : CYAN
       c.toArray(col, i * 3)
+      ;(node.alert ? L_ALERT : node.layer === 1 ? L_AGENT : node.layer === 2 ? L_TOOL : L_DATA).toArray(colLight, i * 3)
       size[i] = node.layer === 1 ? 64 : node.layer === 2 ? 34 : node.alert ? 30 : 14 + (i % 5) * 2
       seed[i] = (i * 0.6180339) % 1
     })
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3))
+    geo.setAttribute('aColorLight', new THREE.BufferAttribute(colLight, 3))
     geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1))
     geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1))
 
@@ -190,7 +205,9 @@ export class AgentNetwork {
         uniform float uPixelRatio;
         attribute float aSize;
         attribute float aSeed;
+        uniform float uLight;
         attribute vec3 color;
+        attribute vec3 aColorLight;
         varying vec3 vColor;
         varying float vDepth;
         void main() {
@@ -199,22 +216,25 @@ export class AgentNetwork {
           gl_Position = projectionMatrix * mv;
           float tw = 0.82 + 0.18 * sin(uTime * 1.7 + aSeed * 6.2831);
           gl_PointSize = aSize * tw * uPixelRatio * (9.0 / -mv.z) * revealScale(length(position));
-          vColor = color;
+          vColor = mix(color, aColorLight, uLight);
           vDepth = smoothstep(24.0, 9.0, -mv.z);
         }`,
       fragmentShader: /* glsl */ `
         uniform float uFade;
+        uniform float uLight;
         varying vec3 vColor;
         varying float vDepth;
         void main() {
           float d = length(gl_PointCoord - 0.5);
           float core = smoothstep(0.16, 0.0, d);
-          float glow = pow(smoothstep(0.5, 0.0, d), 2.4) * 0.55;
+          float glow = pow(smoothstep(0.5, 0.0, d), 2.4) * mix(0.55, 0.3, uLight);
           float a = (core + glow) * (0.35 + 0.65 * vDepth) * uFade;
           if (a < 0.01) discard;
-          gl_FragColor = vec4(vColor * (0.8 + core), a);
+          vec3 c = mix(vColor * (0.8 + core), vColor, uLight);
+          gl_FragColor = vec4(c, min(a, 1.0));
         }`,
     })
+    this.materials.push(mat)
     this.group.add(new THREE.Points(geo, mat))
   }
 
@@ -257,14 +277,18 @@ export class AgentNetwork {
       fragmentShader: /* glsl */ `
         uniform float uFade;
         uniform float uProgress;
+        uniform float uLight;
         varying float vDepth;
         varying float vAlert;
         void main() {
-          vec3 c = mix(vec3(0.22, 0.74, 0.97), vec3(0.96, 0.65, 0.14), vAlert);
-          float a = (0.07 + 0.2 * vDepth) * smoothstep(0.35, 1.0, uProgress) * uFade;
+          vec3 base = mix(vec3(0.22, 0.74, 0.97), vec3(0.11, 0.30, 0.85), uLight);
+          vec3 warn = mix(vec3(0.96, 0.65, 0.14), vec3(0.92, 0.35, 0.05), uLight);
+          vec3 c = mix(base, warn, vAlert);
+          float a = (0.07 + 0.2 * vDepth) * mix(1.0, 1.25, uLight) * smoothstep(0.35, 1.0, uProgress) * uFade;
           gl_FragColor = vec4(c, a);
         }`,
     })
+    this.materials.push(mat)
     this.group.add(new THREE.LineSegments(geo, mat))
   }
 
@@ -315,13 +339,15 @@ export class AgentNetwork {
       fragmentShader: /* glsl */ `
         uniform float uFade;
         uniform float uProgress;
+        uniform float uLight;
         varying vec3 vColor;
         void main() {
           float d = length(gl_PointCoord - 0.5);
-          float a = pow(smoothstep(0.5, 0.0, d), 3.0) * smoothstep(0.7, 1.0, uProgress) * uFade;
-          gl_FragColor = vec4(vColor * 1.6, a);
+          float a = pow(smoothstep(0.5, 0.0, d), mix(3.0, 2.0, uLight)) * smoothstep(0.7, 1.0, uProgress) * uFade;
+          gl_FragColor = vec4(vColor * mix(1.6, 1.0, uLight), a);
         }`,
     })
+    this.materials.push(mat)
     this.group.add(new THREE.Points(this.packetGeo, mat))
   }
 
@@ -349,7 +375,7 @@ export class AgentNetwork {
       const e = this.nodes[pk.path[Math.min(pk.seg + 1, pk.path.length - 1)]].pos
       const k = pk.t * pk.t * (3 - 2 * pk.t)
       tmp.lerpVectors(s, e, k).toArray(pos.array as Float32Array, i * 3)
-      ;(pk.alert ? AMBER : ICE).toArray(col.array as Float32Array, i * 3)
+      ;(pk.alert ? (this.light ? L_ALERT : AMBER) : this.light ? L_AGENT : ICE).toArray(col.array as Float32Array, i * 3)
     })
     pos.needsUpdate = true
     col.needsUpdate = true
@@ -366,6 +392,23 @@ export class AgentNetwork {
     // Sur écran étroit, on recule pour garder tout le réseau visible
     this.camera.position.z = w / h < 0.9 ? 19 : 15.5
     this.camera.updateProjectionMatrix()
+    if (!this.running) this.render()
+  }
+
+  /** Additif (lumière) sur fond sombre ; mélange normal sur fond clair, où l'additif disparaîtrait. */
+  private applyBlending() {
+    this.materials.forEach((m) => {
+      m.blending = this.light ? THREE.NormalBlending : THREE.AdditiveBlending
+      m.needsUpdate = true
+    })
+  }
+
+  setLight(light: boolean) {
+    if (light === this.light) return
+    this.light = light
+    this.uniforms.uLight.value = light ? 1 : 0
+    this.applyBlending()
+    this.updatePackets(0, this.elapsed)
     if (!this.running) this.render()
   }
 

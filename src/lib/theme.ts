@@ -4,7 +4,7 @@ export type Theme = 'light' | 'dark'
 
 const STORE_KEY = 'theme'
 // Couleur de la barre du navigateur mobile, alignée sur --bg de chaque thème (tokens.css).
-const BAR = { light: '#f6f7fb', dark: '#070b16' }
+const BAR = { light: '#ffffff', dark: '#070b16' }
 
 const read = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 const listeners = new Set<() => void>()
