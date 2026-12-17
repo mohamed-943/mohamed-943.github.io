@@ -9,6 +9,7 @@ import { LangContext, isLang, preferredLang, rememberLang, tr, type Lang } from 
 import { ui } from './i18n/ui'
 import { ScrollTrigger } from './lib/motion'
 import { useRevealObserver } from './lib/reveal'
+import { useCardSpotlight } from './lib/spotlight'
 
 /** À chaque changement de page : haut de page, ou ancre demandée (/fr/#projects). */
 function RouteScroll() {
@@ -83,6 +84,7 @@ function LegacyProject() {
 
 export default function App() {
   useRevealObserver()
+  useCardSpotlight()
   return (
     <Routes>
       <Route path="/" element={<Navigate to={`/${preferredLang()}/`} replace />} />

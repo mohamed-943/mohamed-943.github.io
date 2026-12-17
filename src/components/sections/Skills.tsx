@@ -3,6 +3,7 @@ import { useT } from '../../i18n'
 import { ui } from '../../i18n/ui'
 import { stagger } from '../../lib/reveal'
 import SectionHead from './SectionHead'
+import { TechTag } from '../TechLogo'
 import './skills.css'
 
 export default function Skills() {
@@ -23,9 +24,7 @@ export default function Skills() {
                 </h3>
                 <ul className="tag-list">
                   {g.items.map((s, k) => (
-                    <li className="tag" key={k}>
-                      {t(s)}
-                    </li>
+                    <TechTag key={k} name={t(s)} />
                   ))}
                   {g.learning?.map((s, k) => (
                     <li className="tag tag-learning" key={`l${k}`}>
