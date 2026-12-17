@@ -1,68 +1,72 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { certifications, inProgress } from '../../data/certifications'
-import type { Certification } from '../../data/types'
-import { gsap, useGSAP, prefersReducedMotion } from '../../lib/motion'
+import type { CertDomain } from '../../data/types'
+import { useLang, useT } from '../../i18n'
+import { ui } from '../../i18n/ui'
+import { stagger } from '../../lib/reveal'
+import { ArrowIcon } from '../Icons'
+import SectionHead from './SectionHead'
 import './certifications.css'
 
-type Filter = 'Toutes' | Certification['domain']
-const FILTERS: Filter[] = ['Toutes', 'IA & Data', 'Bases de données', 'Cloud & Réseaux', 'Programmation', 'Gestion de projet']
+type Filter = 'all' | CertDomain
+const FILTERS: Filter[] = ['all', 'ai-data', 'databases', 'cloud-network', 'programming', 'project-management']
 
 export default function Certifications() {
-  const [filter, setFilter] = useState<Filter>('Toutes')
-  const list = useRef<HTMLUListElement>(null)
+  const lang = useLang()
+  const t = useT()
+  const [filter, setFilter] = useState<Filter>('all')
 
   const shown = useMemo(
     () =>
       certifications
-        .filter((c) => filter === 'Toutes' || c.domain === filter)
+        .filter((c) => filter === 'all' || c.domain === filter)
         .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.year - a.year),
     [filter],
   )
-
-  // Réponse à l'action : la liste filtrée se recompose ligne par ligne.
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return
-      gsap.from('.ct-item', { opacity: 0, x: -12, duration: 0.5, stagger: 0.035, ease: 'power3.out' })
-    },
-    { scope: list, dependencies: [filter] },
-  )
+  const ongoing = inProgress.map((p) => `${p.title} (${t(p.progress)})`).join(t(ui.certs.and))
 
   return (
     <section className="section certs" id="certifications" aria-labelledby="certifications-title">
       <div className="wrap">
-        <div className="section-head">
-          <h2 className="section-title" id="certifications-title">
-            Certifications
-          </h2>
-          <p className="section-lead">
-            {certifications.length} certificats obtenus, et deux parcours en cours :{' '}
-            {inProgress.map((p) => `${p.title} (${p.progress})`).join(' et ')}.
-          </p>
-        </div>
+        <SectionHead
+          num="05"
+          label={t(ui.certs.title)}
+          titleId="certifications-title"
+          title={t(ui.certs.title)}
+          lead={ui.certs.lead[lang](certifications.length, ongoing)}
+        />
 
-        <div className="ct-filters" role="group" aria-label="Filtrer par domaine">
+        <div className="ct-filters" role="group" aria-label={t(ui.certs.filter)} data-reveal>
           {FILTERS.map((f) => (
             <button key={f} className="ct-filter" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {f}
+              {t(f === 'all' ? ui.certs.all : ui.certDomains[f])}
             </button>
           ))}
         </div>
 
-        <ul className="ct-list" ref={list} aria-live="polite">
-          {shown.map((c) => (
-            <li className={`ct-item${c.featured ? ' is-featured' : ''}`} key={c.title}>
-              <span className="ct-title">
-                {c.url ? (
-                  <a href={c.url} target="_blank" rel="noreferrer">
-                    {c.title}
+        {/* key : la grille est recréée à chaque filtre, les cartes réapparaissent en cascade */}
+        <ul className="ct-grid" key={filter} aria-live="polite">
+          {shown.map((c, i) => (
+            <li key={t(c.title)} data-reveal style={stagger(i, 45)}>
+              <article className={`ct-card card${c.featured ? ' is-featured' : ''}`}>
+                <p className="ct-domain">{t(ui.certDomains[c.domain])}</p>
+                <h3 className="ct-title">{t(c.title)}</h3>
+                <p className="ct-meta">
+                  <span>{c.issuer}</span>
+                  {t(c.date) && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{t(c.date)}</span>
+                    </>
+                  )}
+                </p>
+                {c.featured && <span className="ct-star" role="img" title={t(ui.certs.featured)} aria-label={t(ui.certs.featured)} />}
+                {c.url && (
+                  <a className="link-arrow ct-verify" href={c.url} target="_blank" rel="noreferrer">
+                    {t(ui.certs.verify)} <ArrowIcon />
                   </a>
-                ) : (
-                  c.title
                 )}
-              </span>
-              <span className="ct-issuer">{c.issuer}</span>
-              <span className="ct-date">{c.date}</span>
+              </article>
             </li>
           ))}
         </ul>

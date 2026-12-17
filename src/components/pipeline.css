@@ -1,5 +1,11 @@
 .pipeline {
   margin: 0;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background:
+    radial-gradient(var(--grid) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--surface);
 }
 .pipeline-scroll {
   overflow-x: auto;
@@ -14,21 +20,22 @@
 }
 .pl-edge {
   fill: none;
-  stroke: rgba(56, 189, 248, 0.38);
+  stroke: var(--accent);
+  stroke-opacity: 0.45;
   stroke-width: 1.5;
 }
 .pl-packet {
-  fill: var(--ice, #cfefff);
-  filter: drop-shadow(0 0 5px var(--signal));
+  fill: var(--accent);
+  filter: drop-shadow(0 0 4px var(--accent));
 }
 .pl-node rect {
-  fill: var(--deep);
+  fill: var(--surface-2);
   stroke: var(--line-strong);
   stroke-width: 1;
 }
 .pl-node.is-accent rect {
-  stroke: var(--amber);
-  fill: #1d2a3a;
+  fill: var(--alert-soft);
+  stroke: var(--alert);
 }
 .pl-label {
   fill: var(--ink);
@@ -37,15 +44,17 @@
   letter-spacing: -0.01em;
 }
 .pl-node.is-accent .pl-label {
-  fill: var(--amber);
+  fill: var(--alert);
 }
 .pl-sub {
-  fill: var(--mute);
+  fill: var(--muted);
   font-family: var(--font-mono);
   font-size: 11px;
 }
 .pipeline figcaption {
-  margin-top: 14px;
-  color: var(--mute);
-  font-size: 0.92rem;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
 }

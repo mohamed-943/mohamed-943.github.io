@@ -1,3 +1,4 @@
+import { useLang } from '../../i18n'
 import { Frame } from './Frame'
 import { C } from './theme'
 import { useCoverTimeline, LEN } from './useCoverTimeline'
@@ -27,7 +28,25 @@ const LINE = Array.from({ length: COLS * 2 + 1 }, (_, i) => {
   return `${i ? 'L' : 'M'}${(X0 + c * (S + G)).toFixed(1)} ${(128 - v * 80).toFixed(1)}`
 }).join(' ')
 
+const TXT = {
+  fr: {
+    title: 'puissance moyenne par heure',
+    gap: 'coupure de mesures',
+    done: 'interpolée',
+    hour: (h: number) => `${h}h`,
+    label: 'Animation : carte de chaleur de consommation électrique, une coupure de mesures est comblée par interpolation',
+  },
+  en: {
+    title: 'average power by hour',
+    gap: 'measurement gap',
+    done: 'interpolated',
+    hour: (h: number) => `${String(h).padStart(2, '0')}:00`,
+    label: 'Animation: heat map of electricity consumption, a gap in the readings is filled by interpolation',
+  },
+}
+
 export default function EnergyCover({ active }: { active: boolean }) {
+  const L = TXT[useLang()]
   const ref = useCoverTimeline(
     (tl, q) => {
       tl.fromTo(q('.en-scene'), { opacity: 0 }, { opacity: 1, duration: 0.4 })
@@ -40,8 +59,8 @@ export default function EnergyCover({ active }: { active: boolean }) {
         .fromTo(q('.en-hole'), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.4)
         .fromTo(q('.en-curve'), { strokeDashoffset: LEN }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut' }, 0.4)
         .fromTo(q('.en-label'), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.9)
-        .fromTo(q('.en-fill'), { opacity: 0, fill: C.amber }, { opacity: 1, duration: 0.3, stagger: 0.12 }, 2.7)
-        .to(q('.en-fill'), { fill: C.cyan, duration: 0.6, stagger: 0.12 }, 3.3)
+        .fromTo(q('.en-fill'), { opacity: 0, fill: C.alert }, { opacity: 1, duration: 0.3, stagger: 0.12 }, 2.7)
+        .to(q('.en-fill'), { fill: C.signal, duration: 0.6, stagger: 0.12 }, 3.3)
         .to(q('.en-hole'), { opacity: 0, duration: 0.4 }, 4.3)
         .to(q('.en-label'), { opacity: 0, duration: 0.3 }, 4.3)
         .fromTo(q('.en-done'), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 4.5)
@@ -80,7 +99,7 @@ export default function EnergyCover({ active }: { active: boolean }) {
             width={S}
             height={S}
             rx="3"
-            fill={C.cyan}
+            fill={C.signal}
             fillOpacity={level(c, r) * 0.85 + 0.1}
           />,
         )
@@ -94,7 +113,7 @@ export default function EnergyCover({ active }: { active: boolean }) {
             width={S}
             height={S}
             rx="3"
-            fill={C.cyan}
+            fill={C.signal}
             fillOpacity={level(c, r) * 0.85 + 0.08}
           />,
         )
@@ -105,31 +124,27 @@ export default function EnergyCover({ active }: { active: boolean }) {
   const hw = (GAP_TO - GAP_FROM + 1) * (S + G) + 4
 
   return (
-    <Frame
-      ref={ref}
-      active={active}
-      label="Animation : carte de chaleur de consommation électrique, une coupure de mesures est comblée par interpolation"
-    >
+    <Frame ref={ref} active={active} label={L.label}>
       <g className="en-scene">
-        <path className="en-curve" d={LINE} pathLength={1} strokeDasharray="1 1" fill="none" stroke={C.cyan} strokeWidth="2" />
+        <path className="en-curve" d={LINE} pathLength={1} strokeDasharray="1 1" fill="none" stroke={C.signal} strokeWidth="2" />
         <text x={X0} y="40" fill={C.mute} fontSize="12" fontFamily="var(--font-sans)">
-          puissance moyenne par heure
+          {L.title}
         </text>
         {cells}
-        <rect className="en-hole" x={hx} y={hy} width={hw} height={S + 8} rx="6" fill="none" stroke={C.amber} strokeWidth="1.6" />
+        <rect className="en-hole" x={hx} y={hy} width={hw} height={S + 8} rx="6" fill="none" stroke={C.alert} strokeWidth="1.6" />
         <text
           className="en-label"
           x={hx + hw / 2}
           y={hy - 10}
           textAnchor="middle"
-          fill={C.amber}
+          fill={C.alert}
           fontSize="12"
           fontFamily="var(--font-sans)"
         >
-          coupure de mesures
+          {L.gap}
         </text>
         <text className="en-done" x={hx + hw / 2} y={hy - 10} textAnchor="middle" fill={C.ink} fontSize="12" fontFamily="var(--font-sans)">
-          interpolée
+          {L.done}
         </text>
         {[0, 6, 12, 18, 23].map((h) => (
           <text
@@ -141,7 +156,7 @@ export default function EnergyCover({ active }: { active: boolean }) {
             fontSize="11"
             fontFamily="var(--font-sans)"
           >
-            {h}h
+            {L.hour(h)}
           </text>
         ))}
       </g>

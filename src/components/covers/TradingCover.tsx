@@ -1,3 +1,4 @@
+import { useLang } from '../../i18n'
 import { Frame } from './Frame'
 import { C } from './theme'
 import { useCoverTimeline, LEN } from './useCoverTimeline'
@@ -18,16 +19,26 @@ const candles = (() => {
     return { x: X0 + i * STEP, o, c, hi, lo, up: c < o }
   })
 })()
-const DECISIONS = [
-  { i: 5, label: 'achat' },
-  { i: 15, label: 'vente' },
-]
+const DECISIONS = [{ i: 5 }, { i: 15 }]
+const TXT = {
+  fr: {
+    decisions: ['achat', 'vente'],
+    portfolio: 'portefeuille',
+    label: "Animation : un graphique en chandeliers se construit, l'agent prend une position d'achat puis de vente",
+  },
+  en: {
+    decisions: ['buy', 'sell'],
+    portfolio: 'portfolio',
+    label: 'Animation: a candlestick chart builds up, the agent takes a buy then a sell position',
+  },
+}
 const PF = Array.from({ length: N }, (_, i) => {
   const v = 352 - (i < 5 ? 0 : i < 15 ? (i - 5) * 3.2 : 32 - (i - 15) * 0.6) + Math.sin(i * 1.3) * 2
   return `${i ? 'L' : 'M'}${X0 + i * STEP} ${v.toFixed(1)}`
 }).join(' ')
 
 export default function TradingCover({ active }: { active: boolean }) {
+  const L = TXT[useLang()]
   const ref = useCoverTimeline(
     (tl, q) => {
       const per = 0.12
@@ -54,25 +65,21 @@ export default function TradingCover({ active }: { active: boolean }) {
   )
 
   return (
-    <Frame
-      ref={ref}
-      active={active}
-      label="Animation : un graphique en chandeliers se construit, l'agent prend une position d'achat puis de vente"
-    >
+    <Frame ref={ref} active={active} label={L.label}>
       <g className="tr-scene">
         {[80, 140, 200, 260].map((y) => (
           <line key={y} x1={X0 - 14} x2="600" y1={y} y2={y} stroke={C.line} strokeDasharray="2 6" />
         ))}
         {candles.map((k, i) => (
           <g key={i} className="tr-candle">
-            <line x1={k.x} x2={k.x} y1={k.hi} y2={k.lo} stroke={k.up ? C.cyan : C.mute} strokeWidth="1.4" />
+            <line x1={k.x} x2={k.x} y1={k.hi} y2={k.lo} stroke={k.up ? C.signal : C.mute} strokeWidth="1.4" />
             <rect
               x={k.x - 6}
               y={Math.min(k.o, k.c)}
               width="12"
               height={Math.max(3, Math.abs(k.c - k.o))}
               rx="2"
-              fill={k.up ? C.cyan : 'none'}
+              fill={k.up ? C.signal : 'none'}
               stroke={k.up ? 'none' : C.mute}
               strokeWidth="1.4"
             />
@@ -83,16 +90,16 @@ export default function TradingCover({ active }: { active: boolean }) {
           const y = k ? c.hi - 22 : c.lo + 22
           return (
             <g key={k} className={`tr-dec-${k}`}>
-              <line x1={c.x} x2={c.x} y1="56" y2="296" stroke={C.amber} strokeDasharray="3 4" opacity="0.6" />
-              <path d={k ? `M${c.x - 8} ${y - 6} h16 l-8 12 z` : `M${c.x - 8} ${y + 6} h16 l-8 -12 z`} fill={C.amber} />
-              <text x={c.x + 12} y={y + 5} fill={C.amber} fontSize="12" fontFamily="var(--font-sans)" fontWeight="500">
-                {d.label}
+              <line x1={c.x} x2={c.x} y1="56" y2="296" stroke={C.alert} strokeDasharray="3 4" opacity="0.6" />
+              <path d={k ? `M${c.x - 8} ${y - 6} h16 l-8 12 z` : `M${c.x - 8} ${y + 6} h16 l-8 -12 z`} fill={C.alert} />
+              <text x={c.x + 12} y={y + 5} fill={C.alert} fontSize="12" fontFamily="var(--font-sans)" fontWeight="500">
+                {L.decisions[k]}
               </text>
             </g>
           )
         })}
         <text x={X0 - 14} y="318" fill={C.mute} fontSize="11" fontFamily="var(--font-sans)">
-          portefeuille
+          {L.portfolio}
         </text>
         <path className="tr-pf" d={PF} pathLength={1} strokeDasharray="1 1" fill="none" stroke={C.ice} strokeWidth="2" />
         <g className="tr-tag">

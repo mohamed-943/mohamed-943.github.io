@@ -1,14 +1,17 @@
-// Dimensions et couleurs communes des couvertures animées
+// Dimensions et couleurs communes des couvertures animées.
+// Les couvertures sont des « écrans » sombres dans les deux thèmes du site : couleurs fixes.
 export const W = 640
 export const H = 400
 
 export const C = {
-  cyan: '#38bdf8',
-  cyan2: '#22d3ee',
-  ice: '#cfefff',
-  ink: '#e6edf5',
-  mute: '#5f7896',
-  line: 'rgba(148,197,255,0.22)',
-  panel: 'rgba(15,36,64,0.85)',
-  amber: '#f5a524',
+  signal: '#7aa2ff',
+  signal2: '#a3bfff',
+  ice: '#dce6ff',
+  ink: '#e8edf7',
+  mute: '#61709a',
+  line: 'rgba(150,175,255,0.22)',
+  panel: 'rgba(18,28,56,0.9)',
+  alert: '#ff9a52',
+  bgTop: '#16224a',
+  bgBottom: '#070c1c',
 }

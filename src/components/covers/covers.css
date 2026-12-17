@@ -1,12 +1,11 @@
+/* Couverture : un « écran » sombre, identique dans les deux thèmes */
 .cover {
   position: relative;
   aspect-ratio: 16 / 10;
   border-radius: var(--radius-m);
   overflow: hidden;
-  background: var(--night);
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 30px 80px -30px rgba(0, 0, 0, 0.7);
+  background: #070c1c;
+  box-shadow: 0 0 0 1px var(--line);
 }
 .cover-svg {
   width: 100%;

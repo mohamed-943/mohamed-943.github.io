@@ -3,13 +3,17 @@ import { gsap, useGSAP, prefersReducedMotion } from '../../lib/motion'
 
 /**
  * Construit une boucle GSAP pour une couverture animée.
- * - joue seulement quand `active` est vrai ET que la couverture est visible à l'écran ;
- * - avec « réduire les animations », affiche une image fixe représentative (stillAt).
+ * - au repos (ou hors écran), elle affiche une image fixe représentative (stillAt) ;
+ * - elle joue seulement quand `active` est vrai (carte survolée, page d'étude de cas…) ET qu'elle est à l'écran ;
+ * - avec « réduire les animations », elle reste sur l'image fixe.
  */
 export function useCoverTimeline(build: (tl: gsap.core.Timeline, q: (sel: string) => Element[]) => void, active: boolean, stillAt = 0.62) {
   const ref = useRef<SVGSVGElement>(null)
   const tl = useRef<gsap.core.Timeline | null>(null)
   const visible = useRef(false)
+  const activeRef = useRef(active)
+
+  const rest = (t: gsap.core.Timeline) => t.pause().progress(stillAt)
 
   useGSAP(
     () => {
@@ -20,14 +24,12 @@ export function useCoverTimeline(build: (tl: gsap.core.Timeline, q: (sel: string
       const t = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 0.6, defaults: { ease: 'power3.out' } })
       build(t, q)
       tl.current = t
-      if (prefersReducedMotion()) {
-        t.progress(stillAt).pause()
-        return
-      }
+      rest(t)
+      if (prefersReducedMotion()) return
       const io = new IntersectionObserver(([e]) => {
         visible.current = e.isIntersecting
-        if (e.isIntersecting && el.dataset.active === 'true') t.play()
-        else t.pause()
+        if (e.isIntersecting && activeRef.current) t.play()
+        else rest(t)
       })
       io.observe(el)
       return () => io.disconnect()
@@ -37,10 +39,11 @@ export function useCoverTimeline(build: (tl: gsap.core.Timeline, q: (sel: string
 
   useGSAP(
     () => {
+      activeRef.current = active
       const t = tl.current
       if (!t || prefersReducedMotion()) return
       if (active && visible.current) t.play()
-      else if (!active) t.pause()
+      else if (!active) rest(t)
     },
     { dependencies: [active] },
   )

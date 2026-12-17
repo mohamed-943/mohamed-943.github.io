@@ -2,10 +2,18 @@
 
 Tout le texte du site vit dans `src/data/`. Les composants n’ont jamais besoin d’être touchés pour mettre à jour le contenu.
 
+**Le site est bilingue.** Chaque texte s’écrit en deux langues :
+
+```ts
+summary: { fr: 'Un agent IA qui…', en: 'An AI agent that…' },
+```
+
+Un texte identique dans les deux langues (nom d’outil, sigle) peut rester une simple chaîne : `'PostgreSQL'`. `npm test` refuse un texte `{ fr, en }` dont une des deux langues est vide. Les textes de l’interface (menus, boutons, titres de sections) sont dans `src/i18n/ui.ts`.
+
 | Fichier                      | Contenu                                                            |
 | ---------------------------- | ------------------------------------------------------------------ |
 | `src/data/profile.ts`        | nom, accroche, disponibilité, contacts, formation, langues         |
-| `src/data/projects.ts`       | les 6 études de cas, leurs schémas d’architecture, chiffres        |
+| `src/data/projects.ts`       | les 6 études de cas (`featured: true` = grand format), schémas     |
 | `src/data/experience.ts`     | stages                                                             |
 | `src/data/skills.ts`         | compétences (`learning` = en cours d’apprentissage, en pointillés) |
 | `src/data/certifications.ts` | certifications (`featured: true` = mises en avant)                 |
@@ -23,7 +31,10 @@ Après chaque modification : `npm run check`, puis commit et push. La CI vérifi
 3. Déclarez-les dans `src/data/projects.ts`, sur le bon projet :
    ```ts
    screenshots: [
-     { src: '/projects/sentinel/dashboard.webp', alt: 'Tableau de bord Flask : alertes par zone et courbes des capteurs' },
+     {
+       src: '/projects/sentinel/dashboard.webp',
+       alt: { fr: 'Tableau de bord Flask : alertes par zone', en: 'Flask dashboard: alerts by zone' },
+     },
    ],
    ```
 4. `npm test` vérifie que chaque fichier déclaré existe et a un texte alternatif.
@@ -42,7 +53,7 @@ Remplacez `public/img/mohamed.jpg` par une photo carrée de **480 × 480 px** mi
 
 ## Ajouter un projet
 
-Copiez un bloc existant dans `projects.ts`. Pour le schéma d’architecture, chaque nœud a une colonne (`col`, de gauche à droite) et une ligne (`row`, de haut en bas, décimales acceptées) ; `accent: true` met un nœud en ambre (l’étape décisive : alerte, score, validation humaine). Les arêtes sont des paires `['source', 'cible']`. La couverture animée (`cover`) doit être l’une des six existantes, ou une nouvelle à créer dans `src/components/covers/`.
+Copiez un bloc existant dans `projects.ts`. Pour le schéma d’architecture, chaque nœud a une colonne (`col`, de gauche à droite) et une ligne (`row`, de haut en bas, décimales acceptées) ; `accent: true` met un nœud en orange (l’étape décisive : alerte, score, validation humaine). Les arêtes sont des paires `['source', 'cible']`. La couverture animée (`cover`) doit être l’une des six existantes, ou une nouvelle à créer dans `src/components/covers/`.
 
 ## Mettre un lien de vérification sur une certification
 

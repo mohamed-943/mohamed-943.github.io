@@ -1,45 +1,69 @@
-.cs {
-  padding: calc(var(--nav-h) + 32px) 0 0;
+/* ── En-tête de l'étude de cas ─────────────────────────── */
+.cs-hero {
+  position: relative;
+  padding: calc(var(--nav-h) + 28px) 0 0;
+  isolation: isolate;
 }
+.cs-hero-bg {
+  position: absolute;
+  inset: 0 0 30%;
+  z-index: -1;
+  background-image:
+    radial-gradient(ellipse 50% 60% at 80% 0%, var(--glow), transparent 70%), linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    56px 56px,
+    56px 56px;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent);
+  mask-image: linear-gradient(#000 40%, transparent);
+}
+
 .cs-back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  color: var(--mute);
-  font-size: 0.95rem;
-  margin-bottom: 40px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 28px;
   transition: color 0.2s;
 }
 .cs-back:hover {
-  color: var(--signal);
+  color: var(--accent);
 }
 .cs-back svg {
   width: 18px;
   height: 18px;
+  transition: transform 0.3s var(--ease-out);
+}
+.cs-back:hover svg {
+  transform: translateX(-3px);
 }
 
 .cs-head {
-  max-width: 900px;
-  margin-bottom: clamp(40px, 6vw, 72px);
+  max-width: 860px;
+  margin-bottom: clamp(36px, 5vw, 56px);
 }
 .cs-meta {
-  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent);
   margin-bottom: 16px;
 }
 .cs-title {
   font-size: var(--step-4);
   font-weight: 750;
   letter-spacing: -0.045em;
-  line-height: 0.98;
-  margin-bottom: 24px;
+  line-height: 1;
+  margin-bottom: 22px;
   text-wrap: balance;
 }
 .cs-summary {
   font-size: var(--step-1);
-  color: var(--ink-soft);
-  max-width: 52ch;
-  margin-bottom: 32px;
+  color: var(--ink-2);
+  max-width: 56ch;
+  margin-bottom: 28px;
 }
 .cs-actions {
   display: flex;
@@ -51,32 +75,82 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  max-width: 60ch;
-  color: var(--mute);
-  font-size: 0.95rem;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 0.92rem;
   padding: 14px 16px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--alert);
   border-radius: var(--radius-s);
+  background: var(--surface);
 }
 .cs-note svg {
   width: 18px;
   height: 18px;
   flex: none;
   margin-top: 3px;
-  color: var(--amber);
+  color: var(--alert);
 }
 
+.cs-cover-wrap {
+  padding: 10px;
+  border-radius: calc(var(--radius-l) + 4px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-hover);
+}
 .cs-cover {
-  margin-bottom: clamp(64px, 10vw, 128px);
+  border-radius: var(--radius-l);
+}
+
+/* ── Corps : fiche à gauche, étapes à droite ─────────────── */
+.cs-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  padding-block: clamp(56px, 8vw, 104px);
+}
+.cs-aside {
+  position: relative;
+}
+.cs-facts {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  display: grid;
+  gap: 20px;
+  padding: 22px;
+}
+.cs-facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.cs-facts dd {
+  font-size: 0.92rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.cs-facts .tag {
+  height: 26px;
+  font-size: 0.76rem;
 }
 
 .cs-body {
   display: grid;
-  gap: clamp(56px, 8vw, 104px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(48px, 7vw, 80px);
+  min-width: 0;
 }
-.cs-step {
+/* min-width: 0 : le schéma (SVG large) défile dans son cadre au lieu d'élargir la page */
+.cs-step,
+.cs-content {
   display: grid;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
 }
 .cs-step h2 {
   display: flex;
@@ -87,106 +161,68 @@
   letter-spacing: -0.03em;
 }
 .cs-num {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 50%;
-  border: 1px solid var(--signal);
-  color: var(--signal);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  translate: 0 -3px;
-}
-.cs-num:empty {
-  border-style: dashed;
-}
-@media (min-width: 960px) {
-  .cs-step {
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 48px;
-  }
-  .cs-step > :not(h2) {
-    max-width: 68ch;
-  }
-  .cs-step-wide {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-  .cs-step-wide > :not(h2) {
-    max-width: none;
-  }
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--accent);
+  min-width: 22px;
 }
 .cs-lead {
   font-size: var(--step-1);
-  line-height: 1.55;
-  color: var(--ink-soft);
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 64ch;
 }
 .cs-points {
   display: grid;
-  gap: 16px;
-  color: var(--ink-soft);
+  gap: 14px;
+  max-width: 70ch;
 }
 .cs-points li {
   position: relative;
-  padding-left: 22px;
+  padding-left: 26px;
+  color: var(--ink-2);
+  line-height: 1.65;
 }
 .cs-points li::before {
   content: '';
   position: absolute;
-  left: 0;
+  left: 2px;
   top: 0.62em;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 1.5px solid var(--signal);
-}
-.cs-stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 24px;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  border: 1.5px solid var(--accent);
 }
 
 .cs-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-  gap: 1px;
-  margin: 0;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  overflow: hidden;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
 }
-.cs-metrics div {
+.cs-metrics > div {
   display: flex;
-  flex-direction: column-reverse;
-  gap: 6px;
-  padding: 22px;
-  background: var(--abyss);
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border-radius: var(--radius-m);
 }
 .cs-metrics dd {
-  margin: 0;
-  font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem);
-  white-space: nowrap;
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  font-size: var(--step-2);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
   font-feature-settings: 'tnum';
 }
 .cs-metrics dt {
-  color: var(--mute);
-  font-size: 0.92rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
 }
 
 .cs-shots {
   display: grid;
   gap: 24px;
-}
-.cs-shots figure {
-  margin: 0;
 }
 .cs-shots img {
   width: 100%;
@@ -194,40 +230,67 @@
   border: 1px solid var(--line);
 }
 .cs-shots figcaption {
-  color: var(--mute);
-  font-size: 0.9rem;
   margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 
+/* ── Projet suivant ───────────────────────────────────── */
 .cs-next {
   display: grid;
-  gap: 8px;
-  margin-top: clamp(80px, 12vw, 160px);
-  padding: clamp(40px, 6vw, 72px) 0;
-  border-top: 1px solid var(--line);
+  gap: 6px;
+  margin-bottom: clamp(56px, 8vw, 96px);
+  padding: clamp(24px, 4vw, 40px);
+  transition:
+    border-color 0.3s,
+    transform 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out);
+}
+.cs-next:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
 }
 .cs-next-label {
-  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .cs-next-title {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: var(--step-3);
+  gap: 14px;
+  font-size: var(--step-2);
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  transition: color 0.3s;
+  letter-spacing: -0.03em;
 }
 .cs-next-title svg {
-  width: 0.8em;
-  height: 0.8em;
+  width: 26px;
+  height: 26px;
   flex: none;
-  transition: transform 0.4s var(--ease-out);
+  color: var(--accent);
+  transition: transform 0.3s var(--ease-out);
 }
-.cs-next:hover .cs-next-title {
-  color: var(--signal);
+.cs-next:hover .cs-next-title svg {
+  transform: translateX(6px);
 }
-.cs-next:hover svg {
-  transform: translateX(8px);
+
+/* ── Page 404 ─────────────────────────────────────────── */
+.not-found {
+  min-height: 80vh;
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  padding-top: var(--nav-h);
+}
+
+@media (max-width: 900px) {
+  .cs-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-facts {
+    position: static;
+  }
 }
