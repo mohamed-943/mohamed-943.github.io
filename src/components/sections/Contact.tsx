@@ -26,7 +26,9 @@ export default function Contact() {
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const data = new FormData(e.currentTarget)
+    // React remet e.currentTarget à null une fois le gestionnaire terminé : on garde le formulaire avant le await.
+    const form = e.currentTarget
+    const data = new FormData(form)
     if (!FORMSPREE) {
       const subject = encodeURIComponent(String(data.get('subject') || 'Contact depuis le portfolio'))
       const body = encodeURIComponent(`${data.get('message')}\n\n${data.get('name')}\n${data.get('email')}`)
@@ -40,8 +42,8 @@ export default function Contact() {
         body: data,
         headers: { Accept: 'application/json' },
       })
+      if (res.ok) form.reset()
       setStatus(res.ok ? 'sent' : 'error')
-      if (res.ok) e.currentTarget.reset()
     } catch {
       setStatus('error')
     }

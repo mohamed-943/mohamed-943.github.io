@@ -1,9 +1,12 @@
-# Livraison et déploiement continus vers GitHub Pages à chaque push sur main.
+# Livraison et déploiement continus vers GitHub Pages, une fois la CI réussie sur main.
 # Cours DevOps — phases RELEASE et DEPLOY.
+# Rien n'est mis en ligne si une étape de ci.yml échoue (lint, types, tests, image Docker, test de fumée, Trivy).
 name: Déploiement GitHub Pages
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -18,9 +21,18 @@ concurrency:
 
 jobs:
   build:
+    # Seulement après une CI verte déclenchée par un push (pas par une PR), ou à la main.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    env:
+      # Le commit vérifié par la CI, pas le dernier de main (un autre push a pu arriver entre-temps).
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
 
       - uses: actions/setup-node@v7
         with:
@@ -46,6 +58,8 @@ jobs:
         env:
           VITE_BASE: ${{ steps.base.outputs.value }}
           VITE_FORMSPREE_ID: ${{ vars.FORMSPREE_ID }}
+          # Commit affiché dans le pied de page
+          BUILD_SHA: ${{ env.DEPLOY_SHA }}
 
       - name: Domaine personnalisé (optionnel)
         if: ${{ vars.CUSTOM_DOMAIN != '' }}

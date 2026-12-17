@@ -1,13 +1,14 @@
 /// <reference types="vitest/config" />
-import { copyFileSync } from 'node:fs'
+import { copyFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { execSync } from 'node:child_process'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-// Commit déployé : fourni par GitHub Actions, sinon lu dans Git, sinon « local ».
+// Commit déployé : fourni par la CI ou Docker (BUILD_SHA, sinon GITHUB_SHA), sinon lu dans Git, sinon « local ».
 const sha = (() => {
-  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA
+  const fromEnv = process.env.BUILD_SHA || process.env.GITHUB_SHA
+  if (fromEnv) return fromEnv
   try {
     return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
       .toString()
@@ -29,10 +30,29 @@ const spaFallback = (): Plugin => ({
   },
 })
 
+// GitHub Pages n'envoie pas les en-têtes de docker/security-headers.conf : on reprend la même CSP dans une balise <meta>.
+// frame-ancestors est retiré car il n'a aucun effet dans une balise <meta> (et le navigateur le signale en console).
+// Build uniquement : le serveur de développement Vite injecte des scripts inline que script-src 'self' bloquerait.
+const cspMeta = (): Plugin => ({
+  name: 'csp-meta',
+  apply: 'build',
+  transformIndexHtml() {
+    const conf = readFileSync(resolve(import.meta.dirname, 'docker/security-headers.conf'), 'utf8')
+    const policy = /Content-Security-Policy "([^"]+)"/.exec(conf)?.[1]
+    if (!policy) throw new Error('Content-Security-Policy introuvable dans docker/security-headers.conf')
+    const content = policy
+      .split(';')
+      .map((d) => d.trim())
+      .filter((d) => d && !d.startsWith('frame-ancestors'))
+      .join('; ')
+    return [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content }, injectTo: 'head-prepend' }]
+  },
+})
+
 export default defineConfig({
   // '/' pour un dépôt <utilisateur>.github.io ou un domaine perso ; '/nom-du-depot/' sinon.
   base: process.env.VITE_BASE ?? '/',
-  plugins: [react(), spaFallback()],
+  plugins: [react(), cspMeta(), spaFallback()],
   define: {
     __BUILD_SHA__: JSON.stringify(sha),
     __BUILD_DATE__: JSON.stringify(buildDate),

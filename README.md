@@ -32,7 +32,7 @@ src/
     sections/      projets, parcours, compétences, certifications, contact
     PipelineDiagram.tsx   schémas d'architecture générés depuis les données
   pages/           accueil, étude de cas, 404
-docker/nginx.conf  serveur de production (SPA, cache, en-têtes de sécurité)
+docker/           serveur de production Nginx (SPA, cache) et en-têtes de sécurité partagés
 .github/workflows  CI, déploiement, release, surveillance  → docs/DEVOPS.md
 ```
 
