@@ -172,10 +172,25 @@ ol {
 
 /* ── Cartes ───────────────────────────────────────────── */
 .card {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow);
+}
+/* Halo qui suit la souris sur les cartes (src/lib/spotlight.ts) — très discret */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 45%);
+  transition: opacity 0.4s;
+}
+.card:hover::after {
+  opacity: 1;
 }
 
 /* ── Boutons ──────────────────────────────────────────── */
@@ -276,6 +291,28 @@ ol {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Étiquette de technologie avec logo (src/components/TechLogo.tsx) */
+.tag-tech {
+  gap: 7px;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.tag-tech .tech-logo {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.tag-tech:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.tag-tech:hover .tech-logo {
+  color: var(--brand, var(--accent));
 }
 
 /* Lien avec flèche qui glisse au survol */

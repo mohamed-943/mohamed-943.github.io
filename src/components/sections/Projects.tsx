@@ -8,6 +8,7 @@ import { ui } from '../../i18n/ui'
 import { stagger } from '../../lib/reveal'
 import ProjectCover from '../covers/ProjectCover'
 import { ArrowIcon } from '../Icons'
+import { TechTag } from '../TechLogo'
 import SectionHead from './SectionHead'
 import './projects.css'
 
@@ -58,9 +59,7 @@ function ProjectCard({ p, featured, index }: { p: Project; featured?: boolean; i
           )}
           <ul className="tag-list pj-stack" aria-label={t(ui.caseStudy.stack)}>
             {p.stack.slice(0, featured ? 6 : 4).map((s) => (
-              <li className="tag" key={s}>
-                {s}
-              </li>
+              <TechTag key={s} name={s} />
             ))}
           </ul>
           <span className="link-arrow pj-more" aria-hidden="true">

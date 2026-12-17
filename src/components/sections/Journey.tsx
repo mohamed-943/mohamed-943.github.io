@@ -3,6 +3,7 @@ import { useT } from '../../i18n'
 import { ui } from '../../i18n/ui'
 import { stagger } from '../../lib/reveal'
 import SectionHead from './SectionHead'
+import { TechTag } from '../TechLogo'
 import './journey.css'
 
 export default function Journey() {
@@ -32,9 +33,7 @@ export default function Journey() {
                 </ul>
                 <ul className="tag-list" aria-label={t(ui.journey.stack)}>
                   {e.stack.map((s) => (
-                    <li className="tag" key={s}>
-                      {s}
-                    </li>
+                    <TechTag key={s} name={s} />
                   ))}
                 </ul>
               </article>

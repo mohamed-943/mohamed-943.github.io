@@ -75,6 +75,8 @@ export default function Nav() {
     <nav
       className={`nav${hidden && !open ? ' is-hidden' : ''}${scrolled || open ? ' is-scrolled' : ''}${open ? ' is-open' : ''}`}
       aria-label={t(ui.nav.main)}
+      // En haut de l'accueil, la barre est posée sur la bannière sombre : elle prend le thème sombre.
+      data-theme={home && !scrolled && !open ? 'dark' : undefined}
     >
       <div className="nav-inner wrap">
         <Link to={paths.home(lang)} className="nav-brand" onClick={() => setOpen(false)}>

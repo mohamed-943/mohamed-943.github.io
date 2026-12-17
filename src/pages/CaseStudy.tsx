@@ -9,6 +9,7 @@ import ProjectCover from '../components/covers/ProjectCover'
 import PipelineDiagram from '../components/PipelineDiagram'
 import { ArrowIcon, ArrowLeftIcon, GitHubIcon, LockIcon } from '../components/Icons'
 import NotFound from './NotFound'
+import { TechTag } from '../components/TechLogo'
 import './case-study.css'
 
 /** Étape numérotée de l'étude de cas. */
@@ -109,9 +110,7 @@ export default function CaseStudy() {
               <dd>
                 <ul className="tag-list">
                   {project.stack.map((s) => (
-                    <li className="tag" key={s}>
-                      {s}
-                    </li>
+                    <TechTag key={s} name={s} />
                   ))}
                 </ul>
               </dd>
