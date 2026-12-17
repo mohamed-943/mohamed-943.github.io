@@ -1,40 +1,77 @@
 /*
-  Design tokens — charte « réseau d'agents »
-  Reprend la bannière GitHub : bleu nuit + cyan, Inter.
-  L'ambre est réservé au sens « alerte / décision humaine » (anomalie, score de risque, revue médecin).
+  Design tokens — deux thèmes (clair / sombre), posés sur <html data-theme="…">.
+  Bleu profond : accent, liens, signal.
+  Orange : réservé au sens « alerte / décision humaine » (anomalie, score de risque, revue médecin).
 */
 :root {
-  --abyss: #060f1c;
-  --night: #0b1626;
-  --deep: #0f2440;
-  --deep-2: #14305a;
-  --ink: #e6edf5;
-  --ink-soft: #b9c7d8;
-  --mute: #8299b3;
-  --signal: #38bdf8;
-  --signal-2: #22d3ee;
-  --signal-dim: rgba(56, 189, 248, 0.16);
-  --line: rgba(148, 197, 255, 0.12);
-  --line-strong: rgba(148, 197, 255, 0.24);
-  --amber: #f5a524;
-  --amber-dim: rgba(245, 165, 36, 0.16);
-
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
 
-  /* Échelle typographique (≈ quarte augmentée, bornée pour le mobile) */
+  /* Échelle typographique fluide, bornée pour le mobile */
   --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.86rem);
-  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.08rem);
-  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.4rem);
-  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
-  --step-3: clamp(2rem, 1.6rem + 2vw, 3.2rem);
-  --step-4: clamp(2.6rem, 1.8rem + 4vw, 5.2rem);
-  --step-5: clamp(3.2rem, 1.6rem + 8vw, 9rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.06rem);
+  --step-1: clamp(1.13rem, 1.07rem + 0.3vw, 1.3rem);
+  --step-2: clamp(1.4rem, 1.25rem + 0.7vw, 1.85rem);
+  --step-3: clamp(1.9rem, 1.5rem + 1.8vw, 2.9rem);
+  --step-4: clamp(2.6rem, 1.8rem + 4vw, 4.9rem);
 
-  --gutter: clamp(16px, 4vw, 56px);
-  --maxw: 1280px;
-  --radius-s: 6px;
+  --gutter: clamp(18px, 4vw, 48px);
+  --maxw: 1180px;
+  --radius-s: 8px;
   --radius-m: 14px;
+  --radius-l: 22px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --nav-h: 68px;
+}
+
+/* Clair (par défaut si le système est en clair) */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --bg-alt: #eef1f8;
+  --surface: #ffffff;
+  --surface-2: #f2f5fa;
+  --ink: #0c1426;
+  --ink-2: #33405a;
+  --muted: #5a6680;
+  --line: #e0e5ee;
+  --line-strong: #c9d2e1;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: rgba(29, 78, 216, 0.09);
+  --accent-ink: #ffffff;
+  --alert: #c2410c;
+  --alert-soft: rgba(234, 88, 12, 0.1);
+  --glow: rgba(29, 78, 216, 0.13);
+  --glow-2: rgba(234, 88, 12, 0.08);
+  --grid: rgba(12, 20, 38, 0.045);
+  --nav-bg: rgba(246, 247, 251, 0.78);
+  --shadow: 0 1px 2px rgba(12, 20, 38, 0.04), 0 10px 30px -14px rgba(12, 20, 38, 0.14);
+  --shadow-hover: 0 1px 2px rgba(12, 20, 38, 0.05), 0 22px 44px -18px rgba(12, 20, 38, 0.22);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #070b16;
+  --bg-alt: #0a1020;
+  --surface: #0e1527;
+  --surface-2: #131c33;
+  --ink: #e8edf7;
+  --ink-2: #b7c2d8;
+  --muted: #8693ac;
+  --line: #1a2440;
+  --line-strong: #2a3658;
+  --accent: #7aa2ff;
+  --accent-hover: #a3bfff;
+  --accent-soft: rgba(122, 162, 255, 0.11);
+  --accent-ink: #061026;
+  --alert: #ff9a52;
+  --alert-soft: rgba(255, 154, 82, 0.13);
+  --glow: rgba(122, 162, 255, 0.15);
+  --glow-2: rgba(255, 154, 82, 0.07);
+  --grid: rgba(160, 185, 255, 0.045);
+  --nav-bg: rgba(7, 11, 22, 0.72);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 48px -20px rgba(0, 0, 0, 0.85);
 }

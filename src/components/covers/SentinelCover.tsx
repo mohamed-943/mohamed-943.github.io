@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useLang } from '../../i18n'
 import { Frame } from './Frame'
 import { C, H } from './theme'
 import { useCoverTimeline } from './useCoverTimeline'
@@ -8,10 +9,22 @@ const X0 = 92
 const X1 = 600
 const SPIKE = 430
 const ROWS = [
-  { y: 118, label: 'Gaz', seed: 1.3, spike: true },
-  { y: 208, label: 'Temp.', seed: 2.7, spike: false },
-  { y: 298, label: 'Fumée', seed: 4.1, spike: false },
+  { y: 118, seed: 1.3, spike: true },
+  { y: 208, seed: 2.7, spike: false },
+  { y: 298, seed: 4.1, spike: false },
 ]
+const TXT = {
+  fr: {
+    rows: ['Gaz', 'Temp.', 'Fumée'],
+    alert: 'Anomalie : gaz',
+    label: 'Animation : trois flux de capteurs, un pic sur le capteur de gaz est signalé comme anomalie',
+  },
+  en: {
+    rows: ['Gas', 'Temp.', 'Smoke'],
+    alert: 'Anomaly: gas',
+    label: 'Animation: three sensor streams, a spike on the gas sensor is flagged as an anomaly',
+  },
+}
 
 function wave(y: number, seed: number, spike: boolean) {
   let d = ''
@@ -34,6 +47,7 @@ function spikeSeg(y: number, seed: number) {
 }
 
 export default function SentinelCover({ active }: { active: boolean }) {
+  const L = TXT[useLang()]
   const clip = `se${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const ref = useCoverTimeline(
     (tl, q) => {
@@ -65,15 +79,15 @@ export default function SentinelCover({ active }: { active: boolean }) {
   )
 
   return (
-    <Frame ref={ref} active={active} label="Animation : trois flux de capteurs, un pic sur le capteur de gaz est signalé comme anomalie">
+    <Frame ref={ref} active={active} label={L.label}>
       <g className="se-scene">
         <clipPath id={clip}>
           <rect className="se-clip" x={X0 - 4} y="0" width="0" height={H} />
         </clipPath>
-        {ROWS.map((r) => (
-          <g key={r.label}>
+        {ROWS.map((r, i) => (
+          <g key={i}>
             <text x="30" y={r.y + 5} fill={C.mute} fontSize="13" fontFamily="var(--font-sans)">
-              {r.label}
+              {L.rows[i]}
             </text>
             <line x1={X0} x2={X1} y1={r.y} y2={r.y} stroke={C.line} strokeDasharray="2 6" />
             <path
@@ -81,7 +95,7 @@ export default function SentinelCover({ active }: { active: boolean }) {
               d={wave(r.y, r.seed, r.spike)}
               clipPath={`url(#${clip})`}
               fill="none"
-              stroke={C.cyan}
+              stroke={C.signal}
               strokeWidth="1.8"
               strokeLinejoin="round"
             />
@@ -91,21 +105,21 @@ export default function SentinelCover({ active }: { active: boolean }) {
           className="se-spike"
           d={spikeSeg(ROWS[0].y, ROWS[0].seed)}
           fill="none"
-          stroke={C.amber}
+          stroke={C.alert}
           strokeWidth="2.6"
           strokeLinejoin="round"
         />
-        <circle className="se-ring" opacity="0" cx={SPIKE} cy={ROWS[0].y - 50} r="14" fill="none" stroke={C.amber} strokeWidth="2" />
-        <circle className="se-ring2" opacity="0" cx={SPIKE} cy={ROWS[0].y - 50} r="14" fill="none" stroke={C.amber} strokeWidth="1.5" />
+        <circle className="se-ring" opacity="0" cx={SPIKE} cy={ROWS[0].y - 50} r="14" fill="none" stroke={C.alert} strokeWidth="2" />
+        <circle className="se-ring2" opacity="0" cx={SPIKE} cy={ROWS[0].y - 50} r="14" fill="none" stroke={C.alert} strokeWidth="1.5" />
         <g className="se-scan">
-          <rect x={X0 - 1} y="44" width="2" height="300" fill={C.cyan} opacity="0.9" />
-          <rect x={X0 - 40} y="44" width="40" height="300" fill={C.cyan} opacity="0.06" />
+          <rect x={X0 - 1} y="44" width="2" height="300" fill={C.signal} opacity="0.9" />
+          <rect x={X0 - 40} y="44" width="40" height="300" fill={C.signal} opacity="0.06" />
         </g>
         <g className="se-badge">
-          <rect x="440" y="340" width="168" height="36" rx="18" fill="rgba(245,165,36,0.14)" stroke={C.amber} />
-          <circle cx="462" cy="358" r="5" fill={C.amber} />
+          <rect x="440" y="340" width="168" height="36" rx="18" fill="rgba(255,154,82,0.14)" stroke={C.alert} />
+          <circle cx="462" cy="358" r="5" fill={C.alert} />
           <text x="476" y="363" fill={C.ink} fontSize="13" fontFamily="var(--font-sans)" fontWeight="500">
-            Anomalie : gaz
+            {L.alert}
           </text>
         </g>
       </g>

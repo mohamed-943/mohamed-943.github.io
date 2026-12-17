@@ -1,3 +1,4 @@
+import { useLang } from '../../i18n'
 import { Frame } from './Frame'
 import { C } from './theme'
 import { useCoverTimeline, LEN } from './useCoverTimeline'
@@ -16,7 +17,13 @@ const TOP = [...DOTS.keys()]
 const CHUNK_Y = [92, 152, 212, 272]
 const CHUNK_TO = [DOTS[TOP[0]], DOTS[TOP[2]], DOTS[17], DOTS[24]]
 
+const LABEL = {
+  fr: 'Animation : un PDF découpé en passages, la question retrouve les cinq passages les plus proches',
+  en: 'Animation: a PDF split into chunks, the question retrieves the five closest chunks',
+}
+
 export default function RagCover({ active }: { active: boolean }) {
+  const lang = useLang()
   const ref = useCoverTimeline(
     (tl, q) => {
       tl.fromTo(q('.rg-scene'), { opacity: 0 }, { opacity: 1, duration: 0.4 })
@@ -48,11 +55,7 @@ export default function RagCover({ active }: { active: boolean }) {
   )
 
   return (
-    <Frame
-      ref={ref}
-      active={active}
-      label="Animation : un PDF découpé en passages, la question retrouve les cinq passages les plus proches"
-    >
+    <Frame ref={ref} active={active} label={LABEL[lang]}>
       <g className="rg-scene">
         {/* document */}
         <rect x="40" y="56" width="150" height="288" rx="10" fill={C.panel} stroke={C.line} />
@@ -78,13 +81,13 @@ export default function RagCover({ active }: { active: boolean }) {
             width="130"
             height="44"
             rx="6"
-            fill="rgba(56,189,248,0.10)"
-            stroke={C.cyan}
+            fill="rgba(122,162,255,0.10)"
+            stroke={C.signal}
             strokeDasharray="3 3"
           />
         ))}
         {CHUNK_Y.map((y, i) => (
-          <circle key={i} className="rg-fly" cx="160" cy={y + 20} r="5" fill={C.cyan} />
+          <circle key={i} className="rg-fly" cx="160" cy={y + 20} r="5" fill={C.signal} />
         ))}
 
         {/* espace vectoriel */}
@@ -98,7 +101,7 @@ export default function RagCover({ active }: { active: boolean }) {
             y2={DOTS[t].y}
             pathLength={1}
             strokeDasharray="1 1"
-            stroke={C.cyan}
+            stroke={C.signal}
             strokeWidth="1.4"
           />
         ))}
@@ -109,12 +112,12 @@ export default function RagCover({ active }: { active: boolean }) {
             cx={d.x}
             cy={d.y}
             r="3.2"
-            fill={TOP.includes(i) ? C.cyan : C.mute}
+            fill={TOP.includes(i) ? C.signal : C.mute}
           />
         ))}
         <rect className="rg-q" x={Q.x - 7} y={Q.y - 7} width="14" height="14" fill={C.ice} transform={`rotate(45 ${Q.x} ${Q.y})`} />
         <g className="rg-badge">
-          <rect x={Q.x + 54} y={Q.y - 62} width="58" height="24" rx="12" fill={C.panel} stroke={C.cyan} />
+          <rect x={Q.x + 54} y={Q.y - 62} width="58" height="24" rx="12" fill={C.panel} stroke={C.signal} />
           <text x={Q.x + 83} y={Q.y - 46} textAnchor="middle" fill={C.ink} fontSize="12" fontFamily="var(--font-sans)">
             top-5
           </text>
@@ -126,9 +129,9 @@ export default function RagCover({ active }: { active: boolean }) {
 
         {/* réponse */}
         <rect x="262" y="300" width="340" height="68" rx="12" fill={C.panel} stroke={C.line} />
-        <rect className="rg-ans" x="280" y="318" width="290" height="6" rx="3" fill={C.cyan} opacity="0.85" />
-        <rect className="rg-ans" x="280" y="332" width="240" height="6" rx="3" fill={C.cyan} opacity="0.65" />
-        <rect className="rg-ans" x="280" y="346" width="160" height="6" rx="3" fill={C.cyan} opacity="0.45" />
+        <rect className="rg-ans" x="280" y="318" width="290" height="6" rx="3" fill={C.signal} opacity="0.85" />
+        <rect className="rg-ans" x="280" y="332" width="240" height="6" rx="3" fill={C.signal} opacity="0.65" />
+        <rect className="rg-ans" x="280" y="346" width="160" height="6" rx="3" fill={C.signal} opacity="0.45" />
       </g>
     </Frame>
   )

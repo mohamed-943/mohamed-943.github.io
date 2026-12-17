@@ -1,101 +1,46 @@
-import { useRef } from 'react'
 import { experiences } from '../../data/experience'
-import { profile } from '../../data/profile'
-import { gsap, useGSAP, prefersReducedMotion } from '../../lib/motion'
+import { useT } from '../../i18n'
+import { ui } from '../../i18n/ui'
+import { stagger } from '../../lib/reveal'
+import SectionHead from './SectionHead'
 import './journey.css'
 
 export default function Journey() {
-  const root = useRef<HTMLElement>(null)
-
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return
-      // Le fil du parcours se remplit au rythme du défilement.
-      gsap.fromTo(
-        '.jr-fill',
-        { scaleY: 0 },
-        { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.jr-track', start: 'top 70%', end: 'bottom 60%', scrub: 0.6 } },
-      )
-      gsap.utils.toArray<HTMLElement>('.jr-item').forEach((el) => {
-        gsap.from(el.querySelector('.jr-dot'), {
-          scale: 0,
-          duration: 0.6,
-          ease: 'back.out(3)',
-          scrollTrigger: { trigger: el, start: 'top 68%' },
-        })
-      })
-    },
-    { scope: root },
-  )
-
+  const t = useT()
   return (
-    <section className="section journey" id="parcours" ref={root} aria-labelledby="parcours-title">
+    <section className="section journey" id="journey" aria-labelledby="journey-title">
       <div className="wrap">
-        <div className="section-head">
-          <h2 className="section-title" id="parcours-title">
-            Parcours
-          </h2>
-          <p className="section-lead">{profile.intro}</p>
-        </div>
+        <SectionHead num="03" label={t(ui.journey.title)} titleId="journey-title" title={t(ui.journey.work)} lead={t(ui.journey.lead)} />
 
-        <div className="jr-cols">
-          <div>
-            <h3 className="jr-heading">Expériences</h3>
-            <div className="jr-track">
-              <span className="jr-line" aria-hidden="true">
-                <span className="jr-fill" />
-              </span>
-              <ol className="jr-items">
-                {experiences.map((e) => (
-                  <li className="jr-item" key={e.company}>
-                    <span className="jr-dot" aria-hidden="true" />
-                    <p className="jr-period">{e.period}</p>
-                    <h4 className="jr-role">
-                      {e.role}, <span>{e.company}</span>
-                    </h4>
-                    <p className="jr-sector">
-                      {e.sector}, {e.place}
-                    </p>
-                    <ul className="jr-points">
-                      {e.points.map((pt) => (
-                        <li key={pt}>{pt}</li>
-                      ))}
-                    </ul>
-                    <ul className="jr-stack" aria-label="Technologies">
-                      {e.stack.map((s) => (
-                        <li className="tag" key={s}>
-                          {s}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-
-          <div className="jr-side">
-            <h3 className="jr-heading">Formation</h3>
-            <ul className="jr-edu">
-              {profile.education.map((ed) => (
-                <li key={ed.title}>
-                  <p className="jr-period">{ed.period}</p>
-                  <h4 className="jr-edu-title">{ed.title}</h4>
-                  <p className="jr-sector">{ed.school}</p>
-                  <p className="jr-edu-detail">{ed.detail}</p>
-                </li>
-              ))}
-            </ul>
-            <h3 className="jr-heading">Langues</h3>
-            <ul className="jr-langs">
-              {profile.languages.map((l) => (
-                <li key={l.name}>
-                  <span>{l.name}</span> {l.level}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <ol className="jr-list">
+          {experiences.map((e, i) => (
+            <li className="jr-item" key={e.company} data-reveal style={stagger(i, 110)}>
+              <div className="jr-when">
+                <span className="jr-dot" aria-hidden="true" />
+                <p className="jr-period">{t(e.period)}</p>
+                <p className="jr-place">{t(e.place)}</p>
+              </div>
+              <article className="jr-card card">
+                <h3 className="jr-role">{t(e.role)}</h3>
+                <p className="jr-company">
+                  {e.company} <span aria-hidden="true">·</span> <span>{t(e.sector)}</span>
+                </p>
+                <ul className="jr-points">
+                  {e.points.map((pt, k) => (
+                    <li key={k}>{t(pt)}</li>
+                  ))}
+                </ul>
+                <ul className="tag-list" aria-label={t(ui.journey.stack)}>
+                  {e.stack.map((s) => (
+                    <li className="tag" key={s}>
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )

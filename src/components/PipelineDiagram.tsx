@@ -1,5 +1,7 @@
 import { useRef } from 'react'
 import type { Pipeline } from '../data/types'
+import { useT } from '../i18n'
+import { ui } from '../i18n/ui'
 import { gsap, useGSAP, prefersReducedMotion } from '../lib/motion'
 import { prepareStrokes, LEN } from './covers/useCoverTimeline'
 import './pipeline.css'
@@ -14,6 +16,7 @@ const PAD = 24
 
 export default function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
   const ref = useRef<HTMLDivElement>(null)
+  const t = useT()
   const maxCol = Math.max(...pipeline.nodes.map((n) => n.col))
   const maxRow = Math.max(...pipeline.nodes.map((n) => n.row))
   const W = PAD * 2 + maxCol * CW + BW
@@ -71,8 +74,8 @@ export default function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
 
   return (
     <figure className="pipeline">
-      <div className="pipeline-scroll" ref={ref} tabIndex={0} aria-label="Schéma d'architecture, défilable horizontalement">
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: Math.min(W, 900) }} role="img" aria-label={pipeline.caption}>
+      <div className="pipeline-scroll" ref={ref} tabIndex={0} aria-label={t(ui.pipeline.scroll)}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: Math.min(W, 900) }} role="img" aria-label={t(pipeline.caption)}>
           {pipeline.edges.map(([a, b], i) => (
             <path key={i} className="pl-edge" d={edgePath(a, b)} pathLength={1} />
           ))}
@@ -85,11 +88,11 @@ export default function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
               <g key={n.id} className={`pl-node${n.accent ? ' is-accent' : ''}`} data-col={n.col} transform={`translate(${p.x} ${p.y})`}>
                 <rect width={BW} height={BH} rx="10" />
                 <text x="14" y={n.sub ? 23 : 33} className="pl-label">
-                  {n.label}
+                  {t(n.label)}
                 </text>
                 {n.sub && (
                   <text x="14" y="42" className="pl-sub">
-                    {n.sub}
+                    {t(n.sub)}
                   </text>
                 )}
               </g>
@@ -97,7 +100,7 @@ export default function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
           })}
         </svg>
       </div>
-      <figcaption>{pipeline.caption}</figcaption>
+      <figcaption>{t(pipeline.caption)}</figcaption>
     </figure>
   )
 }

@@ -1,13 +1,18 @@
 import { Link } from 'react-router-dom'
+import { paths, useLang, useT } from '../i18n'
+import { ui } from '../i18n/ui'
 
 export default function NotFound() {
+  const lang = useLang()
+  const t = useT()
   return (
-    <main className="wrap" style={{ minHeight: '80vh', display: 'grid', alignContent: 'center', gap: 24, paddingTop: 'var(--nav-h)' }}>
-      <h1 className="section-title">Cette page n’existe pas.</h1>
-      <p className="section-lead">Le lien est peut-être ancien. Les projets et le contact sont sur la page d’accueil.</p>
+    <main className="wrap not-found" id="contenu">
+      <p className="eyebrow">404</p>
+      <h1 className="section-title">{t(ui.notFound.title)}</h1>
+      <p className="section-lead">{t(ui.notFound.text)}</p>
       <p>
-        <Link className="btn btn-primary" to="/">
-          Revenir à l’accueil
+        <Link className="btn btn-primary" to={paths.home(lang)}>
+          {t(ui.notFound.back)}
         </Link>
       </p>
     </main>

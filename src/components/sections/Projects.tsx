@@ -1,105 +1,107 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { projects } from '../../data/projects'
+import type { Project } from '../../data/types'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
-import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from '../../lib/motion'
+import { paths, useLang, useT } from '../../i18n'
+import { ui } from '../../i18n/ui'
+import { stagger } from '../../lib/reveal'
 import ProjectCover from '../covers/ProjectCover'
 import { ArrowIcon } from '../Icons'
+import SectionHead from './SectionHead'
 import './projects.css'
 
-export default function Projects() {
-  const root = useRef<HTMLElement>(null)
-  const [[active, prev], setPair] = useState<[number, number]>([0, -1])
-  const setActive = (i: number) => setPair(([a, b]) => (i === a ? [a, b] : [i, a]))
-  const wide = useMediaQuery('(min-width: 960px)')
-
-  useGSAP(
-    () => {
-      if (!wide) return
-      const items = gsap.utils.toArray<HTMLElement>('.pj-item')
-      items.forEach((el, i) => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 55%',
-          end: 'bottom 55%',
-          onToggle: (self) => self.isActive && setActive(i),
-        })
-      })
-    },
-    { scope: root, dependencies: [wide] },
-  )
-
-  // Transition de la scène : la nouvelle couverture se dévoile par un balayage vertical.
-  useGSAP(
-    () => {
-      if (!wide || prefersReducedMotion()) return
-      gsap.fromTo(
-        `.pj-layer[data-i="${active}"]`,
-        { clipPath: 'inset(100% 0% 0% 0%)' },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut' },
-      )
-    },
-    { scope: root, dependencies: [active, wide] },
-  )
+/**
+ * Carte de projet. La couverture animée joue au survol (ou au focus clavier) ;
+ * sur écran tactile, elle joue dès qu'elle est visible.
+ */
+function ProjectCard({ p, featured, index }: { p: Project; featured?: boolean; index: number }) {
+  const lang = useLang()
+  const t = useT()
+  const canHover = useMediaQuery('(hover: hover)')
+  const [hover, setHover] = useState(false)
+  const href = paths.project(lang, p.slug)
 
   return (
-    <section className="section projects" id="projets" ref={root} aria-labelledby="projets-title">
-      <div className="wrap">
-        <div className="section-head">
-          <h2 className="section-title" id="projets-title">
-            Projets
-          </h2>
-          <p className="section-lead">
-            Six systèmes conçus de bout en bout. Chaque étude de cas suit le même fil : le problème, l’architecture, les choix techniques,
-            les résultats mesurés.
-          </p>
+    <li data-reveal style={stagger(index)}>
+      <article
+        className={`pj-card card${featured ? ' is-featured' : ''}`}
+        onPointerEnter={() => setHover(true)}
+        onPointerLeave={() => setHover(false)}
+        onFocus={() => setHover(true)}
+        onBlur={() => setHover(false)}
+      >
+        <div className="pj-media">
+          <ProjectCover kind={p.cover} active={!canHover || hover} />
         </div>
-
-        <div className="pj-grid">
-          <ol className="pj-list">
-            {projects.map((p, i) => (
-              <li key={p.slug} className={`pj-item${i === active && wide ? ' is-active' : ''}`}>
-                {!wide && <ProjectCover kind={p.cover} className="pj-inline-cover" />}
-                <p className="pj-meta">
-                  {p.period} <span aria-hidden="true">/</span> {p.domains.join(', ')}
-                </p>
-                <h3 className="pj-title">
-                  <Link to={`/projets/${p.slug}`}>{p.title}</Link>
-                </h3>
-                <p className="pj-summary">{p.summary}</p>
-                <dl className="pj-metrics">
-                  {p.metrics.slice(0, 2).map((m) => (
-                    <div key={m.label}>
-                      <dt>{m.label}</dt>
-                      <dd>{m.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <Link className="pj-link" to={`/projets/${p.slug}`} aria-label={`Lire l’étude de cas : ${p.title}`}>
-                  Lire l’étude de cas <ArrowIcon />
-                </Link>
+        <div className="pj-body">
+          <p className="pj-meta">
+            {featured && <span className="pj-badge">{t(ui.projects.featured)}</span>}
+            <span>{t(p.period)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{p.domains.map((d) => t(ui.domains[d])).join(', ')}</span>
+          </p>
+          <h3 className="pj-title">
+            {/* Lien étendu à toute la carte (voir .pj-title a::after) */}
+            <Link to={href}>{t(p.title)}</Link>
+          </h3>
+          <p className="pj-summary">{t(p.summary)}</p>
+          {featured && (
+            <dl className="pj-metrics">
+              {p.metrics.slice(0, 3).map((m, i) => (
+                <div key={i}>
+                  <dd>{t(m.value)}</dd>
+                  <dt>{t(m.label)}</dt>
+                </div>
+              ))}
+            </dl>
+          )}
+          <ul className="tag-list pj-stack" aria-label={t(ui.caseStudy.stack)}>
+            {p.stack.slice(0, featured ? 6 : 4).map((s) => (
+              <li className="tag" key={s}>
+                {s}
               </li>
             ))}
-          </ol>
-
-          {wide && (
-            <div className="pj-stage" aria-hidden="true">
-              <div className="pj-stage-inner">
-                {projects.map((p, i) => (
-                  <div key={p.slug} className="pj-layer" data-i={i} style={{ zIndex: i === active ? 2 : i === prev ? 1 : 0 }}>
-                    <ProjectCover kind={p.cover} active={i === active} />
-                  </div>
-                ))}
-              </div>
-              <p className="pj-stage-caption">
-                <span className="pj-count">
-                  {String(active + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-                </span>
-                {projects[active].context}
-              </p>
-            </div>
-          )}
+          </ul>
+          <span className="link-arrow pj-more" aria-hidden="true">
+            {t(ui.projects.read)} <ArrowIcon />
+          </span>
         </div>
+      </article>
+    </li>
+  )
+}
+
+export default function Projects() {
+  const t = useT()
+  const featured = projects.filter((p) => p.featured)
+  const others = projects.filter((p) => !p.featured)
+
+  return (
+    <section className="section section-alt projects" id="projects" aria-labelledby="projects-title">
+      <div className="wrap">
+        <SectionHead
+          num="02"
+          label={t(ui.projects.title)}
+          titleId="projects-title"
+          title={t(ui.projects.title)}
+          lead={t(ui.projects.lead)}
+        />
+
+        <ul className="pj-featured">
+          {featured.map((p, i) => (
+            <ProjectCard key={p.slug} p={p} featured index={i} />
+          ))}
+        </ul>
+
+        <h3 className="pj-subhead" data-reveal>
+          {t(ui.projects.more)}
+        </h3>
+        <ul className="pj-grid">
+          {others.map((p, i) => (
+            <ProjectCard key={p.slug} p={p} index={i} />
+          ))}
+        </ul>
       </div>
     </section>
   )

@@ -2,9 +2,9 @@ import type { SkillGroup } from './types'
 
 export const skills: SkillGroup[] = [
   {
-    name: 'IA et LLM',
+    name: { fr: 'IA et LLM', en: 'AI and LLMs' },
     items: [
-      'Systèmes multi-agents',
+      { fr: 'Systèmes multi-agents', en: 'Multi-agent systems' },
       'LangGraph',
       'LangChain',
       'RAG',
@@ -18,20 +18,47 @@ export const skills: SkillGroup[] = [
     learning: ['Hugging Face Transformers', 'Keras'],
   },
   {
-    name: 'Données',
+    name: { fr: 'Données', en: 'Data' },
     items: ['Python', 'pandas', 'SQL', 'PostgreSQL', 'Oracle', 'InfluxDB', 'ChromaDB', 'MQTT'],
     learning: ['Spark', 'Kafka', 'Power BI'],
   },
   {
-    name: 'Développement',
+    name: { fr: 'Développement', en: 'Development' },
     items: ['FastAPI', 'Flask', 'Node.js', 'Express', 'Django REST', 'React', 'Vite', 'Playwright'],
   },
   {
-    name: 'Cloud et DevOps',
+    name: { fr: 'Cloud et DevOps', en: 'Cloud and DevOps' },
     items: ['AWS', 'Docker', 'Docker Compose', 'Git', 'GitHub Actions', 'Linux', 'Nginx', 'Gunicorn'],
   },
   {
-    name: 'Sécurité et conformité',
-    items: ['KYC / LCB-FT', 'Traçabilité des IA', 'Loi CNDP', 'EBIOS RM', 'Security Onion', 'Sécurité réseau'],
+    name: { fr: 'Sécurité et conformité', en: 'Security and compliance' },
+    items: [
+      { fr: 'KYC / LCB-FT', en: 'KYC / AML-CFT' },
+      { fr: 'Traçabilité des IA', en: 'AI traceability' },
+      { fr: 'Loi CNDP', en: 'CNDP data protection law' },
+      'EBIOS RM',
+      'Security Onion',
+      { fr: 'Sécurité réseau', en: 'Network security' },
+    ],
   },
+]
+
+/** Bandeau défilant sous le hero : les outils les plus représentatifs. */
+export const marquee = [
+  'Python',
+  'LangGraph',
+  'LangChain',
+  'MCP',
+  'FastAPI',
+  'PyTorch',
+  'scikit-learn',
+  'pandas',
+  'PostgreSQL',
+  'ChromaDB',
+  'InfluxDB',
+  'MQTT',
+  'React',
+  'Docker',
+  'GitHub Actions',
+  'AWS',
 ]

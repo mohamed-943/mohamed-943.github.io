@@ -1,175 +1,191 @@
-import { useEffect, useRef } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { useEffect, type ReactNode } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { getProject, projects } from '../data/projects'
+import { paths, tr, useLang, useT } from '../i18n'
+import { ui } from '../i18n/ui'
 import { asset } from '../lib/asset'
-import { gsap, useGSAP, prefersReducedMotion } from '../lib/motion'
+import { stagger } from '../lib/reveal'
 import ProjectCover from '../components/covers/ProjectCover'
 import PipelineDiagram from '../components/PipelineDiagram'
 import { ArrowIcon, ArrowLeftIcon, GitHubIcon, LockIcon } from '../components/Icons'
+import NotFound from './NotFound'
 import './case-study.css'
+
+/** Étape numérotée de l'étude de cas. */
+function Step({ id, n, title, wide, children }: { id: string; n: number; title: string; wide?: boolean; children: ReactNode }) {
+  return (
+    <section className={`cs-step${wide ? ' cs-step-wide' : ''}`} aria-labelledby={id} data-reveal>
+      <h2 id={id}>
+        <span className="cs-num">{String(n + 1).padStart(2, '0')}</span>
+        {title}
+      </h2>
+      <div className="cs-content">{children}</div>
+    </section>
+  )
+}
 
 export default function CaseStudy() {
   const { slug = '' } = useParams()
+  const lang = useLang()
+  const t = useT()
   const project = getProject(slug)
-  const root = useRef<HTMLElement>(null)
 
+  const pageTitle = project ? `${tr(project.title, lang)} | Mohamed Traoré` : ''
   useEffect(() => {
-    if (project) document.title = `${project.title} | Mohamed Traoré`
-  }, [project])
+    if (pageTitle) document.title = pageTitle
+  }, [pageTitle])
 
-  useGSAP(
-    () => {
-      if (!project || prefersReducedMotion()) return
-      const tl = gsap.timeline()
-      tl.from('.cs-head > *', { y: 28, opacity: 0, duration: 1, stagger: 0.07 }).from(
-        '.cs-cover',
-        { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.3, ease: 'expo.inOut' },
-        0.15,
-      )
-    },
-    { scope: root, dependencies: [slug] },
-  )
-
-  if (!project) return <Navigate to="/404" replace />
+  if (!project) return <NotFound />
 
   const idx = projects.findIndex((p) => p.slug === slug)
   const next = projects[(idx + 1) % projects.length]
-
   const steps = [
-    { id: 'probleme', title: 'Le problème' },
-    { id: 'approche', title: 'L’approche' },
-    { id: 'architecture', title: 'L’architecture' },
-    { id: 'resultats', title: 'Les résultats' },
-    { id: 'retours', title: 'Ce que j’en retiens' },
+    { id: 'problem', title: t(ui.caseStudy.problem) },
+    { id: 'approach', title: t(ui.caseStudy.approach) },
+    { id: 'architecture', title: t(ui.caseStudy.architecture) },
+    { id: 'results', title: t(ui.caseStudy.results) },
+    { id: 'lessons', title: t(ui.caseStudy.lessons) },
   ]
+  const step = (n: number) => ({ n, id: steps[n].id, title: steps[n].title })
 
   return (
-    <article className="cs" id="contenu" ref={root} key={slug}>
-      <div className="wrap">
-        <Link to="/#projets" className="cs-back">
-          <ArrowLeftIcon /> Tous les projets
-        </Link>
-
-        <header className="cs-head">
-          <p className="cs-meta">
-            {project.period} <span aria-hidden="true">/</span> {project.context}
-          </p>
-          <h1 className="cs-title">{project.title}</h1>
-          <p className="cs-summary">{project.summary}</p>
-          <div className="cs-actions">
-            {project.repoPublished ? (
-              <a className="btn btn-primary" href={project.repo} target="_blank" rel="noreferrer">
-                <GitHubIcon /> Voir le code
-              </a>
-            ) : project.confidentiality ? (
-              <p className="cs-note">
-                <LockIcon /> {project.confidentiality}
-              </p>
-            ) : (
-              <span className="btn btn-ghost" aria-disabled="true">
-                <GitHubIcon /> Code bientôt public
-              </span>
-            )}
-            {project.demo && (
-              <a className="btn btn-ghost" href={project.demo} target="_blank" rel="noreferrer">
-                Ouvrir la démo
-              </a>
-            )}
+    <main className="cs" id="contenu" key={slug}>
+      <header className="cs-hero">
+        <div className="cs-hero-bg" aria-hidden="true" />
+        <div className="wrap">
+          <Link to={paths.home(lang, 'projects')} className="cs-back">
+            <ArrowLeftIcon /> {t(ui.caseStudy.back)}
+          </Link>
+          <div className="cs-head">
+            <p className="cs-meta" data-reveal style={stagger(0)}>
+              {t(project.period)} <span aria-hidden="true">·</span> {project.domains.map((d) => t(ui.domains[d])).join(', ')}
+            </p>
+            <h1 className="cs-title" data-reveal style={stagger(1)}>
+              {t(project.title)}
+            </h1>
+            <p className="cs-summary" data-reveal style={stagger(2)}>
+              {t(project.summary)}
+            </p>
+            <div className="cs-actions" data-reveal style={stagger(3)}>
+              {project.repoPublished ? (
+                <a className="btn btn-primary" href={project.repo} target="_blank" rel="noreferrer">
+                  <GitHubIcon /> {t(ui.caseStudy.code)}
+                </a>
+              ) : project.confidentiality ? (
+                <p className="cs-note">
+                  <LockIcon /> {t(project.confidentiality)}
+                </p>
+              ) : (
+                <span className="btn btn-ghost" aria-disabled="true">
+                  <GitHubIcon /> {t(ui.caseStudy.soon)}
+                </span>
+              )}
+              {project.demo && (
+                <a className="btn btn-ghost" href={project.demo} target="_blank" rel="noreferrer">
+                  {t(ui.caseStudy.demo)}
+                </a>
+              )}
+            </div>
           </div>
-        </header>
+          <div className="cs-cover-wrap" data-reveal style={stagger(3)}>
+            <ProjectCover kind={project.cover} className="cs-cover" />
+          </div>
+        </div>
+      </header>
 
-        <ProjectCover kind={project.cover} className="cs-cover" />
+      <div className="wrap cs-layout">
+        <aside className="cs-aside">
+          <dl className="cs-facts card">
+            <div>
+              <dt>{t(ui.caseStudy.period)}</dt>
+              <dd>{t(project.period)}</dd>
+            </div>
+            <div>
+              <dt>{t(ui.caseStudy.context)}</dt>
+              <dd>{t(project.context)}</dd>
+            </div>
+            <div>
+              <dt>{t(ui.caseStudy.stack)}</dt>
+              <dd>
+                <ul className="tag-list">
+                  {project.stack.map((s) => (
+                    <li className="tag" key={s}>
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </aside>
 
         <div className="cs-body">
-          <section className="cs-step" aria-labelledby={steps[0].id}>
-            <h2 id={steps[0].id}>
-              <span className="cs-num">1</span>
-              {steps[0].title}
-            </h2>
-            <p className="cs-lead">{project.problem}</p>
-          </section>
+          <Step {...step(0)}>
+            <p className="cs-lead">{t(project.problem)}</p>
+          </Step>
 
-          <section className="cs-step" aria-labelledby={steps[1].id}>
-            <h2 id={steps[1].id}>
-              <span className="cs-num">2</span>
-              {steps[1].title}
-            </h2>
+          <Step {...step(1)}>
             <ul className="cs-points">
-              {project.approach.map((a) => (
-                <li key={a}>{a}</li>
+              {project.approach.map((a, i) => (
+                <li key={i}>{t(a)}</li>
               ))}
             </ul>
-          </section>
+          </Step>
 
-          <section className="cs-step cs-step-wide" aria-labelledby={steps[2].id}>
-            <h2 id={steps[2].id}>
-              <span className="cs-num">3</span>
-              {steps[2].title}
-            </h2>
-            <div>
-              <PipelineDiagram pipeline={project.pipeline} />
-              <ul className="cs-stack" aria-label="Technologies">
-                {project.stack.map((s) => (
-                  <li className="tag" key={s}>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          <Step {...step(2)} wide>
+            <PipelineDiagram pipeline={project.pipeline} />
+          </Step>
 
-          <section className="cs-step" aria-labelledby={steps[3].id}>
-            <h2 id={steps[3].id}>
-              <span className="cs-num">4</span>
-              {steps[3].title}
-            </h2>
+          <Step {...step(3)}>
             <dl className="cs-metrics">
-              {project.metrics.map((m) => (
-                <div key={m.label}>
-                  <dt>{m.label}</dt>
-                  <dd>{m.value}</dd>
+              {project.metrics.map((m, i) => (
+                <div className="card" key={i}>
+                  <dd>{t(m.value)}</dd>
+                  <dt>{t(m.label)}</dt>
                 </div>
               ))}
             </dl>
-          </section>
+          </Step>
 
           {project.screenshots.length > 0 && (
-            <section className="cs-step cs-step-wide" aria-label="Captures d’écran">
+            <section className="cs-step cs-step-wide" aria-label={t(ui.caseStudy.shots)} data-reveal>
               <h2>
-                <span className="cs-num" aria-hidden="true" />
-                Captures
+                <span className="cs-num" aria-hidden="true">
+                  ·
+                </span>
+                {t(ui.caseStudy.shots)}
               </h2>
               <div className="cs-shots">
                 {project.screenshots.map((s) => (
                   <figure key={s.src}>
-                    <img src={asset(s.src)} alt={s.alt} loading="lazy" />
-                    <figcaption>{s.alt}</figcaption>
+                    <img src={asset(s.src)} alt={t(s.alt)} loading="lazy" />
+                    <figcaption>{t(s.alt)}</figcaption>
                   </figure>
                 ))}
               </div>
             </section>
           )}
 
-          <section className="cs-step" aria-labelledby={steps[4].id}>
-            <h2 id={steps[4].id}>
-              <span className="cs-num">5</span>
-              {steps[4].title}
-            </h2>
+          <Step {...step(4)}>
             <ul className="cs-points">
-              {project.lessons.map((l) => (
-                <li key={l}>{l}</li>
+              {project.lessons.map((l, i) => (
+                <li key={i}>{t(l)}</li>
               ))}
             </ul>
-          </section>
+          </Step>
         </div>
-
-        <Link to={`/projets/${next.slug}`} className="cs-next">
-          <span className="cs-next-label">Projet suivant</span>
-          <span className="cs-next-title">
-            {next.title} <ArrowIcon />
-          </span>
-        </Link>
       </div>
-    </article>
+
+      <div className="wrap">
+        <div data-reveal>
+          <Link to={paths.project(lang, next.slug)} className="cs-next card">
+            <span className="cs-next-label">{t(ui.caseStudy.next)}</span>
+            <span className="cs-next-title">
+              {t(next.title)} <ArrowIcon />
+            </span>
+          </Link>
+        </div>
+      </div>
+    </main>
   )
 }

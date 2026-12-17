@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { copyFileSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { execSync } from 'node:child_process'
 import react from '@vitejs/plugin-react'
@@ -18,15 +18,44 @@ const sha = (() => {
   }
 })()
 
-const buildDate = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+// Date ISO : le pied de page la formate dans la langue de la page.
+const buildDate = new Date().toISOString().slice(0, 10)
 
-// GitHub Pages ne connaît pas les routes React : 404.html = index.html pour que /projets/xxx fonctionne.
-const spaFallback = (): Plugin => ({
-  name: 'spa-fallback-404',
+// GitHub Pages ne connaît pas les routes React. On écrit donc un index.html par adresse connue
+// (/fr/, /en/, /fr/projets/<slug>/, /en/projects/<slug>/) : elles répondent en 200, avec la bonne
+// langue dans <html lang>, au lieu de passer par 404.html. 404.html reste le filet pour le reste.
+// Textes anglais repris de src/i18n/ui.ts (meta.homeTitle, meta.description).
+const EN_META = {
+  title: 'Mohamed Traoré | AI Engineer and Data Engineer',
+  description:
+    'AI & Big Data engineering student (HESTIM, double degree with UPHF). Agentic AI systems and reliable, traceable, compliant data pipelines. Final-year internship from February 2027.',
+}
+const spaPages = (): Plugin => ({
+  name: 'spa-pages',
   apply: 'build',
   closeBundle() {
     const out = resolve(import.meta.dirname, 'dist')
-    copyFileSync(resolve(out, 'index.html'), resolve(out, '404.html'))
+    const fr = readFileSync(resolve(out, 'index.html'), 'utf8')
+    const en = fr
+      .replace('<html lang="fr">', '<html lang="en">')
+      .replace(/<title>[^<]*<\/title>/, `<title>${EN_META.title}</title>`)
+      .replace(/(<meta\s+property="og:title"\s+content=")[^"]*/, `$1${EN_META.title}`)
+      .replace(/(<meta\s+name="description"\s+content=")[^"]*/, `$1${EN_META.description}`)
+      .replace(/(<meta\s+property="og:description"\s+content=")[^"]*/, `$1${EN_META.description}`)
+    const slugs = [...readFileSync(resolve(import.meta.dirname, 'src/data/projects.ts'), 'utf8').matchAll(/slug: '([a-z0-9-]+)'/g)].map(
+      (m) => m[1],
+    )
+    const write = (path: string, html: string) => {
+      mkdirSync(resolve(out, path), { recursive: true })
+      writeFileSync(resolve(out, path, 'index.html'), html)
+    }
+    write('fr', fr)
+    write('en', en)
+    slugs.forEach((s) => {
+      write(`fr/projets/${s}`, fr)
+      write(`en/projects/${s}`, en)
+    })
+    writeFileSync(resolve(out, '404.html'), fr)
   },
 })
 
@@ -52,7 +81,7 @@ const cspMeta = (): Plugin => ({
 export default defineConfig({
   // '/' pour un dépôt <utilisateur>.github.io ou un domaine perso ; '/nom-du-depot/' sinon.
   base: process.env.VITE_BASE ?? '/',
-  plugins: [react(), cspMeta(), spaFallback()],
+  plugins: [react(), cspMeta(), spaPages()],
   define: {
     __BUILD_SHA__: JSON.stringify(sha),
     __BUILD_DATE__: JSON.stringify(buildDate),

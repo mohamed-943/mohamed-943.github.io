@@ -1,3 +1,4 @@
+import { useLang } from '../../i18n'
 import { Frame } from './Frame'
 import { C } from './theme'
 import { useCoverTimeline, LEN } from './useCoverTimeline'
@@ -5,11 +6,23 @@ import { useCoverTimeline, LEN } from './useCoverTimeline'
 // Le signal circule de l'agent superviseur au diagnostic, interroge les outils MCP,
 // puis s'arrête : rien ne part tant que le médecin n'a pas validé.
 const N = {
-  sup: { x: 96, y: 200, l: 'Superviseur' },
-  diag: { x: 250, y: 118, l: 'Diagnostic' },
-  mcp: { x: 250, y: 296, l: 'Outils MCP' },
-  doc: { x: 410, y: 200, l: 'Médecin' },
-  rep: { x: 560, y: 200, l: 'Rapport' },
+  sup: { x: 96, y: 200 },
+  diag: { x: 250, y: 118 },
+  mcp: { x: 250, y: 296 },
+  doc: { x: 410, y: 200 },
+  rep: { x: 560, y: 200 },
+}
+const TXT = {
+  fr: {
+    nodes: { sup: 'Superviseur', diag: 'Diagnostic', mcp: 'Outils MCP', doc: 'Médecin', rep: 'Rapport' },
+    ok: 'validé par le médecin',
+    label: "Animation : un graphe d'agents s'interrompt pour la validation du médecin avant de produire le rapport",
+  },
+  en: {
+    nodes: { sup: 'Supervisor', diag: 'Diagnosis', mcp: 'MCP tools', doc: 'Physician', rep: 'Report' },
+    ok: 'approved by the physician',
+    label: 'Animation: an agent graph pauses for the physician’s approval before producing the report',
+  },
 }
 const P = {
   a: `M${N.sup.x} ${N.sup.y} C 150 200, 180 118, ${N.diag.x} ${N.diag.y}`,
@@ -20,6 +33,7 @@ const P = {
 }
 
 export default function ClinicalCover({ active }: { active: boolean }) {
+  const L = TXT[useLang()]
   const ref = useCoverTimeline((tl, q) => {
     const pk = q('.cl-packet')
     const move = (path: string, d = 0.9) => ({ motionPath: { path }, duration: d, ease: 'power2.inOut' })
@@ -52,11 +66,7 @@ export default function ClinicalCover({ active }: { active: boolean }) {
   }, active)
 
   return (
-    <Frame
-      ref={ref}
-      active={active}
-      label="Animation : un graphe d'agents s'interrompt pour la validation du médecin avant de produire le rapport"
-    >
+    <Frame ref={ref} active={active} label={L.label}>
       <g className="cl-scene">
         {Object.values(P)
           .filter((_, i) => i !== 2)
@@ -68,20 +78,20 @@ export default function ClinicalCover({ active }: { active: boolean }) {
           const human = k === 'doc'
           return (
             <g key={k} className="cl-node">
-              <circle cx={n.x} cy={n.y} r={human ? 34 : 26} fill={C.panel} stroke={human ? C.amber : C.cyan} strokeWidth="1.8" />
+              <circle cx={n.x} cy={n.y} r={human ? 34 : 26} fill={C.panel} stroke={human ? C.alert : C.signal} strokeWidth="1.8" />
               <text
                 x={n.x}
                 y={n.y + (human ? 58 : 48)}
                 textAnchor="middle"
-                fill={human ? C.amber : C.ink}
+                fill={human ? C.alert : C.ink}
                 fontSize="13"
                 fontFamily="var(--font-sans)"
                 fontWeight="500"
               >
-                {n.l}
+                {L.nodes[k]}
               </text>
               {k === 'diag' && (
-                <circle className="cl-diag-ring" cx={n.x} cy={n.y} r="26" fill="none" stroke={C.cyan} strokeWidth="2" opacity="0" />
+                <circle className="cl-diag-ring" cx={n.x} cy={n.y} r="26" fill="none" stroke={C.signal} strokeWidth="2" opacity="0" />
               )}
             </g>
           )
@@ -93,20 +103,20 @@ export default function ClinicalCover({ active }: { active: boolean }) {
           cy={N.doc.y}
           r="44"
           fill="none"
-          stroke={C.amber}
+          stroke={C.alert}
           strokeWidth="3"
           pathLength={1}
           strokeDasharray="1 1"
           transform={`rotate(-90 ${N.doc.x} ${N.doc.y})`}
         />
         <g className="cl-pause" opacity="0">
-          <rect x={N.doc.x - 9} y={N.doc.y - 11} width="6" height="22" rx="2" fill={C.amber} />
-          <rect x={N.doc.x + 3} y={N.doc.y - 11} width="6" height="22" rx="2" fill={C.amber} />
+          <rect x={N.doc.x - 9} y={N.doc.y - 11} width="6" height="22" rx="2" fill={C.alert} />
+          <rect x={N.doc.x + 3} y={N.doc.y - 11} width="6" height="22" rx="2" fill={C.alert} />
         </g>
         <path
           className="cl-ok"
           d={`M${N.doc.x - 11} ${N.doc.y} l7 7 l14 -15`}
-          stroke={C.amber}
+          stroke={C.alert}
           strokeWidth="3.5"
           fill="none"
           strokeLinecap="round"
@@ -121,29 +131,29 @@ export default function ClinicalCover({ active }: { active: boolean }) {
           fontSize="12"
           fontFamily="var(--font-sans)"
         >
-          validé par le médecin
+          {L.ok}
         </text>
         {/* icônes */}
-        <path d={`M${N.sup.x - 9} ${N.sup.y + 6} l9 -14 l9 14 z`} fill="none" stroke={C.cyan} strokeWidth="1.6" />
+        <path d={`M${N.sup.x - 9} ${N.sup.y + 6} l9 -14 l9 14 z`} fill="none" stroke={C.signal} strokeWidth="1.6" />
         <path
           d={`M${N.mcp.x - 9} ${N.mcp.y - 4} h18 M${N.mcp.x - 9} ${N.mcp.y + 4} h12`}
-          stroke={C.cyan}
+          stroke={C.signal}
           strokeWidth="1.8"
           strokeLinecap="round"
         />
         <path
           d={`M${N.diag.x} ${N.diag.y - 10} v20 M${N.diag.x - 10} ${N.diag.y} h20`}
-          stroke={C.cyan}
+          stroke={C.signal}
           strokeWidth="2.2"
           strokeLinecap="round"
         />
         <g className="cl-doc">
-          <rect x={N.rep.x - 15} y={N.rep.y - 18} width="30" height="36" rx="4" fill="none" stroke={C.cyan} strokeWidth="1.6" />
-          <rect className="cl-bar" x={N.rep.x - 9} y={N.rep.y - 9} width="18" height="3" rx="1.5" fill={C.cyan} />
-          <rect className="cl-bar" x={N.rep.x - 9} y={N.rep.y - 2} width="14" height="3" rx="1.5" fill={C.cyan} />
-          <rect className="cl-bar" x={N.rep.x - 9} y={N.rep.y + 5} width="16" height="3" rx="1.5" fill={C.cyan} />
+          <rect x={N.rep.x - 15} y={N.rep.y - 18} width="30" height="36" rx="4" fill="none" stroke={C.signal} strokeWidth="1.6" />
+          <rect className="cl-bar" x={N.rep.x - 9} y={N.rep.y - 9} width="18" height="3" rx="1.5" fill={C.signal} />
+          <rect className="cl-bar" x={N.rep.x - 9} y={N.rep.y - 2} width="14" height="3" rx="1.5" fill={C.signal} />
+          <rect className="cl-bar" x={N.rep.x - 9} y={N.rep.y + 5} width="16" height="3" rx="1.5" fill={C.signal} />
         </g>
-        <circle className="cl-packet" r="6" fill={C.ice} opacity="0" style={{ filter: 'drop-shadow(0 0 6px #38bdf8)' }} />
+        <circle className="cl-packet" r="6" fill={C.ice} opacity="0" style={{ filter: 'drop-shadow(0 0 6px #7aa2ff)' }} />
       </g>
     </Frame>
   )

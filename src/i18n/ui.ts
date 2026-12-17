@@ -1,0 +1,163 @@
+// Textes de l'interface (hors contenu de src/data/), en français et en anglais.
+import type { CertDomain, Domain } from '../data/types'
+
+export const ui = {
+  meta: {
+    homeTitle: { fr: 'Mohamed Traoré | AI Engineer et Data Engineer', en: 'Mohamed Traoré | AI Engineer and Data Engineer' },
+    description: {
+      fr: 'Élève ingénieur IA & Big Data (HESTIM, double diplôme UPHF). Systèmes d’IA agentique et pipelines de données fiables, traçables et conformes. Stage PFE dès février 2027.',
+      en: 'AI & Big Data engineering student (HESTIM, double degree with UPHF). Agentic AI systems and reliable, traceable, compliant data pipelines. Final-year internship from February 2027.',
+    },
+  },
+  nav: {
+    main: { fr: 'Navigation principale', en: 'Main navigation' },
+    about: { fr: 'À propos', en: 'About' },
+    projects: { fr: 'Projets', en: 'Projects' },
+    journey: { fr: 'Parcours', en: 'Experience' },
+    skills: { fr: 'Compétences', en: 'Skills' },
+    certifications: { fr: 'Certifications', en: 'Certifications' },
+    contact: { fr: 'Contact', en: 'Contact' },
+    open: { fr: 'Ouvrir le menu', en: 'Open menu' },
+    close: { fr: 'Fermer le menu', en: 'Close menu' },
+    skip: { fr: 'Aller au contenu', en: 'Skip to content' },
+    toLight: { fr: 'Passer en mode clair', en: 'Switch to light mode' },
+    toDark: { fr: 'Passer en mode sombre', en: 'Switch to dark mode' },
+    otherLang: { fr: 'Read this page in English', en: 'Lire cette page en français' },
+  },
+  hero: {
+    roles: 'AI Engineer · Data Engineer',
+    seeProjects: { fr: 'Voir les projets', en: 'See my projects' },
+    cvAi: { fr: 'CV AI Engineer', en: 'AI Engineer résumé' },
+    cvData: { fr: 'CV Data Engineer', en: 'Data Engineer résumé' },
+    scroll: { fr: 'Défiler', en: 'Scroll' },
+    stackLabel: { fr: 'Outils que j’utilise', en: 'Tools I use' },
+  },
+  about: {
+    title: { fr: 'À propos', en: 'About' },
+    heading: {
+      fr: 'Des systèmes d’IA utiles, qui rendent des comptes.',
+      en: 'Useful AI systems that stay accountable.',
+    },
+    statInternships: { fr: 'stages en entreprise', en: 'internships' },
+    statProjects: { fr: 'systèmes construits de bout en bout', en: 'systems built end to end' },
+    statCerts: { fr: 'certifications obtenues', en: 'certifications earned' },
+    statLangs: { fr: 'langues de travail', en: 'working languages' },
+    education: { fr: 'Formation', en: 'Education' },
+    languages: { fr: 'Langues', en: 'Languages' },
+  },
+  projects: {
+    title: { fr: 'Projets', en: 'Projects' },
+    lead: {
+      fr: 'Six systèmes conçus de bout en bout. Chaque étude de cas suit le même fil : le problème, l’architecture, les choix techniques, les résultats mesurés.',
+      en: 'Six systems designed end to end. Every case study follows the same thread: the problem, the architecture, the technical choices, the measured results.',
+    },
+    featured: { fr: 'Projet phare', en: 'Featured' },
+    more: { fr: 'Autres projets', en: 'More projects' },
+    read: { fr: 'Lire l’étude de cas', en: 'Read the case study' },
+  },
+  domains: {
+    ai: { fr: 'IA', en: 'AI' },
+    data: 'Data',
+    security: { fr: 'Sécurité', en: 'Security' },
+    web: 'Web',
+  } satisfies Record<Domain, unknown>,
+  journey: {
+    title: { fr: 'Parcours', en: 'Experience' },
+    lead: {
+      fr: 'Deux stages en entreprise, du développement full-stack à l’IA appliquée à la conformité financière.',
+      en: 'Two company internships, from full-stack development to AI applied to financial compliance.',
+    },
+    work: { fr: 'Expériences', en: 'Work experience' },
+    stack: { fr: 'Technologies', en: 'Technologies' },
+  },
+  skills: {
+    title: { fr: 'Compétences', en: 'Skills' },
+    lead: {
+      fr: 'Les outils que j’ai utilisés en stage ou en projet. Ceux en pointillés sont en cours d’apprentissage.',
+      en: 'The tools I have used in internships or projects. Dashed ones are still being learned.',
+    },
+    learning: { fr: '(en apprentissage)', en: '(learning)' },
+  },
+  certs: {
+    title: { fr: 'Certifications', en: 'Certifications' },
+    lead: {
+      fr: (n: number, ongoing: string) => `${n} certificats obtenus, et deux parcours en cours : ${ongoing}.`,
+      en: (n: number, ongoing: string) => `${n} certificates earned, and two programmes in progress: ${ongoing}.`,
+    },
+    and: { fr: ' et ', en: ' and ' },
+    all: { fr: 'Toutes', en: 'All' },
+    filter: { fr: 'Filtrer par domaine', en: 'Filter by field' },
+    featured: { fr: 'Mise en avant', en: 'Highlighted' },
+    verify: { fr: 'Vérifier', en: 'Verify' },
+  },
+  certDomains: {
+    'ai-data': { fr: 'IA & Data', en: 'AI & Data' },
+    databases: { fr: 'Bases de données', en: 'Databases' },
+    'cloud-network': { fr: 'Cloud & Réseaux', en: 'Cloud & Networks' },
+    programming: { fr: 'Programmation', en: 'Programming' },
+    'project-management': { fr: 'Gestion de projet', en: 'Project management' },
+  } satisfies Record<CertDomain, unknown>,
+  contact: {
+    title: { fr: 'Parlons de votre stage PFE', en: 'Let’s talk about your internship' },
+    lead: {
+      fr: 'Je cherche un stage de 4 à 6 mois à partir de février 2027, en AI Engineering ou en Data Engineering.',
+      en: 'I am looking for a 4–6 month internship starting February 2027, in AI Engineering or Data Engineering.',
+    },
+    copy: { fr: 'Copier', en: 'Copy' },
+    copied: { fr: 'Adresse copiée', en: 'Address copied' },
+    phone: { fr: 'Téléphone :', en: 'Phone:' },
+    name: { fr: 'Nom', en: 'Name' },
+    email: { fr: 'E-mail professionnel', en: 'Work email' },
+    subject: { fr: 'Objet', en: 'Subject' },
+    subjectPh: { fr: 'Stage PFE Data Engineer, février 2027', en: 'Data Engineer internship, February 2027' },
+    message: { fr: 'Message', en: 'Message' },
+    send: { fr: 'Envoyer le message', en: 'Send message' },
+    sending: { fr: 'Envoi en cours…', en: 'Sending…' },
+    sent: { fr: 'Message envoyé, merci. Je reviens vers vous rapidement.', en: 'Message sent, thank you. I will get back to you shortly.' },
+    error: {
+      fr: (email: string) => `L’envoi a échoué. Écrivez-moi directement à ${email}.`,
+      en: (email: string) => `Sending failed. Please write to me directly at ${email}.`,
+    },
+    mailtoHint: {
+      fr: 'Le bouton ouvre votre messagerie avec le message pré-rempli.',
+      en: 'The button opens your email app with the message pre-filled.',
+    },
+    defaultSubject: { fr: 'Contact depuis le portfolio', en: 'Contact from the portfolio' },
+  },
+  caseStudy: {
+    back: { fr: 'Tous les projets', en: 'All projects' },
+    code: { fr: 'Voir le code', en: 'View the code' },
+    soon: { fr: 'Code bientôt public', en: 'Code coming soon' },
+    demo: { fr: 'Ouvrir la démo', en: 'Open the demo' },
+    problem: { fr: 'Le problème', en: 'The problem' },
+    approach: { fr: 'L’approche', en: 'The approach' },
+    architecture: { fr: 'L’architecture', en: 'The architecture' },
+    results: { fr: 'Les résultats', en: 'The results' },
+    lessons: { fr: 'Ce que j’en retiens', en: 'What I learned' },
+    shots: { fr: 'Captures', en: 'Screenshots' },
+    next: { fr: 'Projet suivant', en: 'Next project' },
+    period: { fr: 'Période', en: 'Period' },
+    context: { fr: 'Contexte', en: 'Context' },
+    stack: { fr: 'Technologies', en: 'Technologies' },
+  },
+  pipeline: {
+    scroll: { fr: 'Schéma d’architecture, défilable horizontalement', en: 'Architecture diagram, scrolls horizontally' },
+  },
+  notFound: {
+    title: { fr: 'Cette page n’existe pas.', en: 'This page does not exist.' },
+    text: {
+      fr: 'Le lien est peut-être ancien. Les projets et le contact sont sur la page d’accueil.',
+      en: 'The link may be outdated. Projects and contact details are on the home page.',
+    },
+    back: { fr: 'Revenir à l’accueil', en: 'Back to the home page' },
+  },
+  footer: {
+    built: {
+      fr: 'Conçu et développé par moi, déployé automatiquement par GitHub Actions.',
+      en: 'Designed and built by me, deployed automatically with GitHub Actions.',
+    },
+    version: 'Version',
+    local: { fr: 'locale', en: 'local' },
+    top: { fr: 'Haut de page', en: 'Back to top' },
+  },
+} as const
