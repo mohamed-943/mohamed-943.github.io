@@ -45,6 +45,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Politique CSP présente dans le HTML (pour GitHub Pages)
+        run: grep -q 'http-equiv="Content-Security-Policy"' dist/index.html
+
       - name: Budget de poids (JS principal < 600 Ko)
         run: |
           size=$(find dist/assets -name 'index-*.js' -exec stat -c %s {} + | sort -n | tail -1)
@@ -87,7 +90,14 @@ jobs:
           for i in $(seq 1 20); do curl -fs http://localhost:8080/healthz && break; sleep 1; done
           curl -fs http://localhost:8080/ | grep -q '<div id="root">'
           curl -fs http://localhost:8080/projets/sentinel | grep -q '<div id="root">'
-          curl -fsI http://localhost:8080/ | grep -qi 'content-security-policy'
+          # En-têtes de sécurité sur toutes les familles de réponses (page, route React, fichier de /assets/)
+          asset=$(curl -fs http://localhost:8080/ | grep -o '/assets/index-[^"]*\.js' | head -n1)
+          for url in / /projets/sentinel "$asset"; do
+            headers=$(curl -fsI "http://localhost:8080$url")
+            for h in content-security-policy x-frame-options referrer-policy permissions-policy x-content-type-options; do
+              echo "$headers" | grep -qi "^$h:" || { echo "✖ $h absent sur $url"; exit 1; }
+            done
+          done
           docker logs web
 
       - name: Scan de vulnérabilités (Trivy)

@@ -111,7 +111,7 @@ npm run check    # formatage + lint + types + tests
 À chaque push, `.github/workflows/ci.yml` exécute deux jobs :
 
 1. **Qualité, tests et build** : Prettier, oxlint, TypeScript, Vitest, build, et un **budget de poids** (le JS principal doit rester sous 600 Ko).
-2. **Image Docker** : construit l’image, lance le conteneur, vérifie `/healthz`, la page d’accueil, une route React (`/projets/sentinel`) et la présence de l’en-tête de sécurité CSP, puis **Trivy** scanne l’image et échoue en cas de vulnérabilité critique ou haute corrigeable.
+2. **Image Docker** : construit l’image, lance le conteneur, vérifie `/healthz`, la page d’accueil, une route React (`/projets/sentinel`) et la présence des cinq en-têtes de sécurité (CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy, X-Content-Type-Options) sur une page, une route React et un fichier de `/assets/`, puis **Trivy** scanne l’image et échoue en cas de vulnérabilité critique ou haute corrigeable.
 
 Les tests de `src/data/data.test.ts` vérifient le contenu : liens du schéma d’architecture, captures déclarées réellement présentes, CV téléchargeables, pas de certification en double.
 
@@ -139,7 +139,7 @@ docker run -d -p 8080:8080 ghcr.io/mohamed-943/portfolio:1.1.0
 
 Une seule configuration à faire sur GitHub : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
-Ensuite, chaque fusion sur `main` déclenche `.github/workflows/deploy.yml` : tests, build, publication sur GitHub Pages. Le pied de page du site affiche le commit en ligne : vous savez toujours quelle version les recruteurs voient.
+Ensuite, chaque fusion sur `main` lance la CI ; **seulement si elle réussit entièrement** (qualité, image Docker, test de fumée, Trivy), `.github/workflows/deploy.yml` construit le commit vérifié et le publie sur GitHub Pages. Une CI rouge ne met jamais rien en ligne. Le pied de page du site affiche le commit en ligne : vous savez toujours quelle version les recruteurs voient.
 
 | Variable (Settings → Secrets and variables → Actions → **Variables**) | Effet                                                     |
 | --------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -226,16 +226,16 @@ En cas d’échec, GitHub vous envoie un e-mail.
 
 ## Dépannage
 
-| Symptôme                                         | Cause probable                            | Réparation                                                                                |
-| ------------------------------------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `npm ci` échoue                                  | `package-lock.json` désynchronisé         | `npm install` puis commit du lock                                                         |
-| Commit refusé                                    | message hors format Conventional Commits  | `git commit -m "fix: …"`                                                                  |
-| `port is already allocated`                      | un autre conteneur ou Vite occupe le port | `docker ps`, `make down`, ou changer le port                                              |
-| Page blanche sur GitHub Pages                    | mauvaise base d’URL                       | dépôt nommé `mohamed-943.github.io`, ou laisser `deploy.yml` calculer `VITE_BASE`         |
-| `/projets/xxx` en 404 après rechargement (Pages) | `404.html` absent                         | il est créé par le build : vérifier `dist/404.html`                                       |
-| Polices ou styles bloqués dans le conteneur      | politique CSP trop stricte                | lire la console du navigateur, ajuster `Content-Security-Policy` dans `docker/nginx.conf` |
-| `unhealthy` dans `docker compose ps`             | Nginx ne démarre pas                      | `make logs`, puis `docker run --rm portfolio-mohamed:local nginx -t`                      |
-| Trivy fait échouer la CI                         | vulnérabilité dans l’image de base        | mettre à jour le tag de base (Dependabot ouvre la PR chaque semaine)                      |
+| Symptôme                                         | Cause probable                            | Réparation                                                                                                                                                             |
+| ------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci` échoue                                  | `package-lock.json` désynchronisé         | `npm install` puis commit du lock                                                                                                                                      |
+| Commit refusé                                    | message hors format Conventional Commits  | `git commit -m "fix: …"`                                                                                                                                               |
+| `port is already allocated`                      | un autre conteneur ou Vite occupe le port | `docker ps`, `make down`, ou changer le port                                                                                                                           |
+| Page blanche sur GitHub Pages                    | mauvaise base d’URL                       | dépôt nommé `mohamed-943.github.io`, ou laisser `deploy.yml` calculer `VITE_BASE`                                                                                      |
+| `/projets/xxx` en 404 après rechargement (Pages) | `404.html` absent                         | il est créé par le build : vérifier `dist/404.html`                                                                                                                    |
+| Polices ou styles bloqués dans le conteneur      | politique CSP trop stricte                | lire la console du navigateur, ajuster `Content-Security-Policy` dans `docker/security-headers.conf` (repris aussi dans la balise `<meta>` du build pour GitHub Pages) |
+| `unhealthy` dans `docker compose ps`             | Nginx ne démarre pas                      | `make logs`, puis `docker run --rm portfolio-mohamed:local nginx -t`                                                                                                   |
+| Trivy fait échouer la CI                         | vulnérabilité dans l’image de base        | mettre à jour le tag de base (Dependabot ouvre la PR chaque semaine)                                                                                                   |
 
 ---
 

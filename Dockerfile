@@ -23,7 +23,7 @@ COPY . .
 # Base d'URL (ex. /portfolio/ pour GitHub Pages hors dépôt <user>.github.io) et commit affiché dans le pied de page
 ARG VITE_BASE=/
 ARG GIT_SHA=local
-ENV VITE_BASE=${VITE_BASE} GITHUB_SHA=${GIT_SHA}
+ENV VITE_BASE=${VITE_BASE} BUILD_SHA=${GIT_SHA}
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
@@ -39,6 +39,7 @@ LABEL org.opencontainers.image.title="portfolio-mohamed-traore" \
       org.opencontainers.image.revision="${GIT_SHA}" \
       org.opencontainers.image.licenses="MIT"
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \

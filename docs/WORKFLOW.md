@@ -58,7 +58,7 @@ git push -u origin fix/accroche-profil
 
 ## 6. Vérifier la mise en ligne et nettoyer
 
-1. **Actions → Déploiement GitHub Pages** passe au vert (environ 1 minute).
+1. **Actions → CI** passe au vert sur `main`, puis **Actions → Déploiement GitHub Pages** démarre tout seul et passe au vert (environ 1 minute de plus).
 2. Recharger https://mohamed-943.github.io/ avec `Ctrl+F5` et vérifier la modification.
 3. En local :
 
