@@ -9,5 +9,5 @@
   if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
   document.documentElement.dataset.theme = t
   var bar = document.querySelector('meta[name="theme-color"]')
-  if (bar) bar.setAttribute('content', t === 'light' ? '#f6f7fb' : '#070b16')
+  if (bar) bar.setAttribute('content', t === 'light' ? '#ffffff' : '#070b16')
 })()

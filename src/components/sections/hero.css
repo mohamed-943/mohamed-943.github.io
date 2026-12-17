@@ -1,5 +1,12 @@
-/* Bannière : sombre dans les deux thèmes (data-theme="dark" sur l'élément) */
+/* Bannière : suit le thème (fond blanc en clair, nuit en sombre) */
 .hero {
+  --hero-halo: rgba(30, 64, 140, 0.55);
+  --hero-warm: rgba(255, 154, 82, 0.06);
+  --hero-glass: rgba(14, 21, 39, 0.55);
+  --hero-ring: #6ea8ff;
+  --hero-ring-glow: rgba(110, 168, 255, 0.3);
+  --hero-name: linear-gradient(180deg, #ffffff 30%, #b7c6e6 100%);
+  --hero-band: rgba(7, 11, 22, 0.7);
   position: relative;
   min-height: min(100svh, 980px);
   display: flex;
@@ -11,13 +18,23 @@
   color: var(--ink);
 }
 
+[data-theme='light'] .hero {
+  --hero-halo: rgba(59, 130, 246, 0.14);
+  --hero-warm: rgba(234, 88, 12, 0.05);
+  --hero-glass: rgba(255, 255, 255, 0.7);
+  --hero-ring: #1d4ed8;
+  --hero-ring-glow: rgba(29, 78, 216, 0.18);
+  --hero-name: linear-gradient(180deg, #0c1426 35%, #2a3a63 100%);
+  --hero-band: rgba(255, 255, 255, 0.75);
+}
+
 .hero-bg {
   position: absolute;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(55% 65% at 72% 48%, rgba(30, 64, 140, 0.55) 0%, transparent 70%),
-    radial-gradient(40% 40% at 10% 100%, rgba(255, 154, 82, 0.06) 0%, transparent 70%),
+    radial-gradient(55% 65% at 72% 48%, var(--hero-halo) 0%, transparent 70%),
+    radial-gradient(40% 40% at 10% 100%, var(--hero-warm) 0%, transparent 70%),
     linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 56px 56px,
     linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 56px 56px;
 }
@@ -41,7 +58,7 @@
   mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
 }
 .no-webgl .hero-stage {
-  background: radial-gradient(closest-side, rgba(110, 168, 255, 0.18), transparent 70%);
+  background: radial-gradient(closest-side, var(--hero-ring-glow), transparent 70%);
 }
 
 .hero-photo {
@@ -59,14 +76,14 @@
   border-radius: 50%;
   box-shadow:
     0 0 0 4px var(--bg),
-    0 0 0 6px #6ea8ff,
-    0 0 70px 14px rgba(110, 168, 255, 0.3);
+    0 0 0 6px var(--hero-ring),
+    0 0 70px 14px var(--hero-ring-glow);
 }
 .hero-ring {
   position: absolute;
   inset: -6px;
   border-radius: 50%;
-  border: 2px solid #6ea8ff;
+  border: 2px solid var(--hero-ring);
   opacity: 0;
   pointer-events: none;
 }
@@ -89,7 +106,7 @@
   padding: 6px 14px 6px 10px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
-  background: rgba(14, 21, 39, 0.6);
+  background: var(--hero-glass);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   color: var(--ink-2);
@@ -126,7 +143,7 @@
   letter-spacing: -0.05em;
   line-height: 0.92;
   margin-left: -0.03em;
-  background: linear-gradient(180deg, #ffffff 30%, #b7c6e6 100%);
+  background: var(--hero-name);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -159,7 +176,7 @@
   margin-top: 32px;
 }
 .hero .btn-ghost {
-  background: rgba(14, 21, 39, 0.55);
+  background: var(--hero-glass);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -187,14 +204,14 @@
   gap: 8px;
 }
 .hero .icon-btn {
-  background: rgba(14, 21, 39, 0.55);
+  background: var(--hero-glass);
 }
 
 /* Bandeau des outils avec logos */
 .marquee {
   position: relative;
   border-top: 1px solid var(--line);
-  background: rgba(7, 11, 22, 0.7);
+  background: var(--hero-band);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   overflow: hidden;
