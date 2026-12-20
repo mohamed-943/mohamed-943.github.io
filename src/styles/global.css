@@ -304,15 +304,19 @@ ol {
   width: 14px;
   height: 14px;
   flex: none;
-  color: var(--muted);
-  transition: color 0.2s;
 }
 .tag-tech:hover {
   border-color: var(--line-strong);
   color: var(--ink);
 }
-.tag-tech:hover .tech-logo {
-  color: var(--brand, var(--accent));
+
+/* Logos en couleurs de marque ; une teinte illisible sur le fond du thème prend la couleur du texte */
+.tech-logo {
+  color: var(--brand, currentColor);
+}
+[data-theme='dark'] .tech-logo[data-tone='dark'],
+[data-theme='light'] .tech-logo[data-tone='light'] {
+  color: var(--ink);
 }
 
 /* Lien avec flèche qui glisse au survol */
