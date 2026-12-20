@@ -77,7 +77,8 @@ describe('projets', () => {
     expect(tr(p.problem, 'en').length).toBeGreaterThan(40)
     expect(p.approach.length).toBeGreaterThan(0)
     expect(p.metrics.length).toBeGreaterThan(0)
-    expect(p.repo).toMatch(/^https:\/\/github\.com\//)
+    if (p.repo) expect(p.repo).toMatch(/^https:\/\/github\.com\//)
+    if (p.credential) expect(p.credential.url).toMatch(/^https:\/\//)
   })
 
   it.each(projects.map((p) => [p.slug, p] as const))('%s : les captures déclarées existent dans public/', (_, p) => {

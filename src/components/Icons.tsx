@@ -100,6 +100,15 @@ export const PinIcon = ({ title }: P) =>
     </>,
   )
 export const CheckIcon = ({ title }: P) => svg(title, <path d="m5 12 5 5 9-10" />)
+export const BadgeIcon = ({ title }: P) =>
+  svg(
+    title,
+    <>
+      <circle cx="12" cy="9" r="6" />
+      <path d="M8.5 13.9 7 22l5-3 5 3-1.5-8.1" />
+    </>,
+  )
+
 export const LockIcon = ({ title }: P) =>
   svg(
     title,

@@ -40,7 +40,7 @@ export const ui = {
       en: 'Useful AI systems that stay accountable.',
     },
     statInternships: { fr: 'stages en entreprise', en: 'internships' },
-    statProjects: { fr: 'systèmes construits de bout en bout', en: 'systems built end to end' },
+    statProjects: { fr: 'projets menés de bout en bout', en: 'projects carried out end to end' },
     statCerts: { fr: 'certifications obtenues', en: 'certifications earned' },
     statLangs: { fr: 'langues de travail', en: 'working languages' },
     education: { fr: 'Formation', en: 'Education' },
@@ -49,8 +49,8 @@ export const ui = {
   projects: {
     title: { fr: 'Projets', en: 'Projects' },
     lead: {
-      fr: 'Six systèmes conçus de bout en bout. Chaque étude de cas suit le même fil : le problème, l’architecture, les choix techniques, les résultats mesurés.',
-      en: 'Six systems designed end to end. Every case study follows the same thread: the problem, the architecture, the technical choices, the measured results.',
+      fr: 'Des projets menés de bout en bout, en stage, en équipe ou seul. Chaque étude de cas suit le même fil : le problème, l’approche, l’architecture, les résultats mesurés.',
+      en: 'Projects carried out end to end, in internships, in teams or on my own. Every case study follows the same thread: the problem, the approach, the architecture, the measured results.',
     },
     featured: { fr: 'Projet phare', en: 'Featured' },
     more: { fr: 'Autres projets', en: 'More projects' },
@@ -61,6 +61,8 @@ export const ui = {
     data: 'Data',
     security: { fr: 'Sécurité', en: 'Security' },
     web: 'Web',
+    cloud: 'Cloud & DevOps',
+    pm: { fr: 'Gestion de projet', en: 'Project management' },
   } satisfies Record<Domain, unknown>,
   journey: {
     title: { fr: 'Parcours', en: 'Experience' },
@@ -130,6 +132,7 @@ export const ui = {
     code: { fr: 'Voir le code', en: 'View the code' },
     soon: { fr: 'Code bientôt public', en: 'Code coming soon' },
     demo: { fr: 'Ouvrir la démo', en: 'Open the demo' },
+    ongoing: { fr: 'En cours', en: 'Ongoing' },
     problem: { fr: 'Le problème', en: 'The problem' },
     approach: { fr: 'L’approche', en: 'The approach' },
     architecture: { fr: 'L’architecture', en: 'The architecture' },

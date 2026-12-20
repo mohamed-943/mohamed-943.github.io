@@ -5,9 +5,9 @@ import type { Txt } from '../i18n'
 
 export type { Txt }
 
-export type CoverKind = 'reputation' | 'clinical' | 'sentinel' | 'rag' | 'energy' | 'trading'
+export type CoverKind = 'reputation' | 'clinical' | 'sentinel' | 'rag' | 'energy' | 'trading' | 'battery' | 'cloud' | 'devsecops' | 'scrum'
 
-export type Domain = 'ai' | 'data' | 'security' | 'web'
+export type Domain = 'ai' | 'data' | 'security' | 'web' | 'cloud' | 'pm'
 
 export interface PipelineNode {
   id: string
@@ -49,11 +49,15 @@ export interface Project {
   pipeline: Pipeline
   stack: string[]
   metrics: Metric[]
+  /** Vide : l'étape « Ce que j'en retiens » n'est pas affichée */
   lessons: Txt[]
-  repo: string
+  /** Absent : projet sans code à montrer (ex. gestion de projet), aucun bouton de code */
+  repo?: string
   /** false tant que le dépôt GitHub n'est pas public : le bouton est désactivé */
   repoPublished: boolean
   demo?: string
+  /** Badge ou attestation vérifiable (Credly…) */
+  credential?: { label: Txt; url: string }
   /** Mention affichée quand le code ne peut pas être publié */
   confidentiality?: Txt
   /** Chemins sous /public (ex. /projects/sentinel/dashboard.webp). Vide = couverture animée seule. */

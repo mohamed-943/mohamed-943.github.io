@@ -7,7 +7,7 @@ import { asset } from '../lib/asset'
 import { stagger } from '../lib/reveal'
 import ProjectCover from '../components/covers/ProjectCover'
 import PipelineDiagram from '../components/PipelineDiagram'
-import { ArrowIcon, ArrowLeftIcon, GitHubIcon, LockIcon } from '../components/Icons'
+import { ArrowIcon, ArrowLeftIcon, BadgeIcon, GitHubIcon, LockIcon } from '../components/Icons'
 import NotFound from './NotFound'
 import { TechTag } from '../components/TechLogo'
 import './case-study.css'
@@ -68,7 +68,7 @@ export default function CaseStudy() {
               {t(project.summary)}
             </p>
             <div className="cs-actions" data-reveal style={stagger(3)}>
-              {project.repoPublished ? (
+              {project.repo && project.repoPublished ? (
                 <a className="btn btn-primary" href={project.repo} target="_blank" rel="noreferrer">
                   <GitHubIcon /> {t(ui.caseStudy.code)}
                 </a>
@@ -76,10 +76,15 @@ export default function CaseStudy() {
                 <p className="cs-note">
                   <LockIcon /> {t(project.confidentiality)}
                 </p>
-              ) : (
+              ) : project.repo ? (
                 <span className="btn btn-ghost" aria-disabled="true">
                   <GitHubIcon /> {t(ui.caseStudy.soon)}
                 </span>
+              ) : null}
+              {project.credential && (
+                <a className="btn btn-ghost" href={project.credential.url} target="_blank" rel="noreferrer">
+                  <BadgeIcon /> {t(project.credential.label)}
+                </a>
               )}
               {project.demo && (
                 <a className="btn btn-ghost" href={project.demo} target="_blank" rel="noreferrer">
@@ -165,13 +170,15 @@ export default function CaseStudy() {
             </section>
           )}
 
-          <Step {...step(4)}>
-            <ul className="cs-points">
-              {project.lessons.map((l, i) => (
-                <li key={i}>{t(l)}</li>
-              ))}
-            </ul>
-          </Step>
+          {project.lessons.length > 0 && (
+            <Step {...step(4)}>
+              <ul className="cs-points">
+                {project.lessons.map((l, i) => (
+                  <li key={i}>{t(l)}</li>
+                ))}
+              </ul>
+            </Step>
+          )}
         </div>
       </div>
 

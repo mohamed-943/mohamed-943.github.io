@@ -2,7 +2,313 @@ import type { Project } from './types'
 
 const GH = 'https://github.com/mohamed-943'
 
-export const projects: Project[] = [
+const all: Project[] = [
+  {
+    slug: 'batteries-ve',
+    title: { fr: 'Anomalies des batteries de véhicules électriques', en: 'Electric vehicle battery anomaly detection' },
+    summary: {
+      fr: 'Repérer les surchauffes et les dérives des batteries à partir des données de charge de 20 véhicules, et prévenir avant que la température ne devienne critique.',
+      en: 'Spotting battery overheating and drift from the charging data of 20 vehicles, and warning before the temperature becomes critical.',
+    },
+    period: { fr: '2026 / 2027 (en cours)', en: '2026 / 2027 (ongoing)' },
+    context: {
+      fr: 'Projet PIC · 5e année Big Data & IA, HESTIM · équipe de 4 · encadrant M. Gilchris',
+      en: 'PIC project · 5th year Big Data & AI, HESTIM · team of 4 · supervised by Mr Gilchris',
+    },
+    domains: ['data', 'ai'],
+    cover: 'battery',
+    featured: true,
+    problem: {
+      fr: 'Le système de gestion de la batterie (BMS) enregistre tout pendant la charge, mais des millions de mesures brutes ne disent pas quel véhicule est à risque, ni à quel moment il faut intervenir. Il fallait transformer ces données en alertes fiables, données assez tôt pour agir.',
+      en: 'The battery management system (BMS) records everything during charging, but millions of raw readings do not say which vehicle is at risk or when to step in. The goal was to turn this data into reliable alerts, raised early enough to act.',
+    },
+    approach: [
+      {
+        fr: 'Données publiques « Battery Charging Data of On-Road Electric Vehicles » : BMS de 20 véhicules BAIC EU500, de juillet 2019 à novembre 2021. 16,1 millions de mesures fusionnées en Parquet, 0,23 % de lignes retirées au nettoyage, 30 855 sessions de charge décrites par 22 variables.',
+        en: 'Public dataset “Battery Charging Data of On-Road Electric Vehicles”: BMS data from 20 BAIC EU500 vehicles, July 2019 to November 2021. 16.1 million readings merged into Parquet, 0.23% of rows removed during cleaning, 30,855 charging sessions described by 22 variables.',
+      },
+      {
+        fr: 'Mon rôle, l’analyse exploratoire : seuils de surchauffe à 45 °C et 48 °C (99e et 99,9e centiles), effet de la saison (médiane de 28 °C en janvier, 41 °C en juillet), et repérage du véhicule 9, dont l’écart de tension dérive peu à peu : 10,2 % de ses sessions dépassent 60 mV, contre moins de 0,5 % pour les autres.',
+        en: 'My part, the exploratory analysis: overheating thresholds at 45 °C and 48 °C (99th and 99.9th percentiles), seasonal effect (median of 28 °C in January, 41 °C in July), and spotting vehicle 9, whose voltage gap drifts over time: 10.2% of its sessions exceed 60 mV, against under 0.5% for the others.',
+      },
+      {
+        fr: 'Modèles de l’équipe : XGBoost prédit la température (MAE 0,52 °C, R² 0,984) ; une régression logistique sur les 15 premières minutes de charge donne l’alerte précoce ; Isolation Forest repère les sessions anormales. Séparation entraînement / test par véhicule, pour ne pas évaluer un modèle sur une batterie qu’il a déjà vue.',
+        en: 'Team models: XGBoost predicts temperature (MAE 0.52 °C, R² 0.984); a logistic regression on the first 15 minutes of charging raises the early alert; Isolation Forest flags abnormal sessions. Train / test split by vehicle, so that no model is evaluated on a battery it has already seen.',
+      },
+      {
+        fr: 'Mon rôle, la décision : choix des seuils d’alerte, fusion des détecteurs par vote, et tableau de bord Streamlit.',
+        en: 'My part, the decision layer: choosing the alert thresholds, merging the detectors by vote, and the Streamlit dashboard.',
+      },
+      {
+        fr: 'Validation sur de vraies pannes, avec les données de Zhang et al. (Nature Communications, 2023 : 347 véhicules, dont 55 en panne) : 15 véhicules défaillants détectés sur 22, AUROC de 0,76.',
+        en: 'Validation on real failures, using the data from Zhang et al. (Nature Communications, 2023: 347 vehicles, 55 of which failed): 15 of 22 failing vehicles detected, AUROC of 0.76.',
+      },
+      {
+        fr: 'MLOps : Git et GitHub (branches, Pull Requests), MLflow (4 modèles enregistrés), 66 tests pytest, GitHub Actions et Docker ; suivi de la dérive avec Evidently AI en cours.',
+        en: 'MLOps: Git and GitHub (branches, Pull Requests), MLflow (4 registered models), 66 pytest tests, GitHub Actions and Docker; drift monitoring with Evidently AI in progress.',
+      },
+    ],
+    pipeline: {
+      caption: {
+        fr: 'Des mesures du BMS aux alertes : trois détecteurs, fusionnés par vote.',
+        en: 'From BMS readings to alerts: three detectors, merged by vote.',
+      },
+      nodes: [
+        { id: 'bms', label: 'BMS', sub: { fr: '20 véhicules', en: '20 vehicles' }, col: 0, row: 1 },
+        { id: 'pq', label: 'Parquet', sub: { fr: '16,1 M mesures', en: '16.1 M readings' }, col: 1, row: 1 },
+        { id: 'sess', label: 'Sessions', sub: { fr: '30 855 · 22 var.', en: '30,855 · 22 vars' }, col: 2, row: 1 },
+        { id: 'xgb', label: { fr: 'Température', en: 'Temperature' }, sub: 'XGBoost', col: 3, row: 0 },
+        {
+          id: 'early',
+          label: { fr: 'Alerte précoce', en: 'Early alert' },
+          sub: { fr: '15 premières min', en: 'first 15 min' },
+          col: 3,
+          row: 1,
+        },
+        { id: 'iso', label: { fr: 'Anomalies', en: 'Anomalies' }, sub: 'Isolation Forest', col: 3, row: 2 },
+        { id: 'vote', label: 'Vote', sub: { fr: 'seuils d’alerte', en: 'alert thresholds' }, col: 4, row: 1, accent: true },
+        { id: 'dash', label: { fr: 'Tableau de bord', en: 'Dashboard' }, sub: 'Streamlit', col: 5, row: 1 },
+      ],
+      edges: [
+        ['bms', 'pq'],
+        ['pq', 'sess'],
+        ['sess', 'xgb'],
+        ['sess', 'early'],
+        ['sess', 'iso'],
+        ['xgb', 'vote'],
+        ['early', 'vote'],
+        ['iso', 'vote'],
+        ['vote', 'dash'],
+      ],
+    },
+    stack: ['Python', 'pandas', 'XGBoost', 'scikit-learn', 'MLflow', 'Streamlit', 'Docker', 'GitHub Actions'],
+    metrics: [
+      { value: { fr: '16,1 M', en: '16.1 M' }, label: { fr: 'mesures de BMS analysées', en: 'BMS readings analysed' } },
+      { value: '32 min', label: { fr: 'd’avance (médiane) sur les 45 °C', en: 'of warning (median) before 45 °C' } },
+      { value: { fr: '87 %', en: '87%' }, label: { fr: 'de rappel pour l’alerte précoce', en: 'recall for the early alert' } },
+      { value: '15 / 22', label: { fr: 'pannes réelles détectées (AUROC 0,76)', en: 'real failures detected (AUROC 0.76)' } },
+    ],
+    lessons: [],
+    repoPublished: false,
+    screenshots: [],
+  },
+  {
+    slug: 'aws-microservices',
+    title: { fr: 'Du monolithe aux microservices sur AWS', en: 'From monolith to microservices on AWS' },
+    summary: {
+      fr: 'Une application de gestion de fournisseurs de café, d’abord en un seul bloc sur une VM, découpée en deux microservices conteneurisés sur ECS Fargate. Chaque nouvelle version est livrée automatiquement en blue/green, sans interruption de service.',
+      en: 'A coffee supplier management app, first running as a single block on a VM, split into two containerised microservices on ECS Fargate. Every new version ships automatically with blue/green deployment, with no service interruption.',
+    },
+    period: { fr: 'déc. 2026', en: 'Dec 2026' },
+    context: { fr: 'HESTIM · module DevOps & MLOps', en: 'HESTIM · DevOps & MLOps course' },
+    domains: ['cloud', 'web'],
+    cover: 'cloud',
+    problem: {
+      fr: 'Tant que l’application tient en un seul bloc sur une machine virtuelle, la moindre mise à jour impose de tout redéployer, et la partie client ne peut pas monter en charge sans le reste. Il fallait la découper, l’automatiser et la livrer sans coupure.',
+      en: 'As long as the app is a single block on a virtual machine, every update means redeploying everything, and the customer side cannot scale on its own. It had to be split, automated and shipped without downtime.',
+    },
+    approach: [
+      {
+        fr: 'Conteneurisation des deux services (client en lecture seule, administration) avec Docker, images versionnées dans Amazon ECR.',
+        en: 'Containerised both services (read-only customer side, administration) with Docker, with versioned images in Amazon ECR.',
+      },
+      {
+        fr: 'Déploiement sur ECS Fargate, sur deux zones de disponibilité, derrière un Application Load Balancer : routage de /admin/* vers le service employé, restreint à une IP autorisée.',
+        en: 'Deployed on ECS Fargate across two availability zones, behind an Application Load Balancer: /admin/* is routed to the employee service and restricted to an allowed IP.',
+      },
+      {
+        fr: 'Pipeline CI/CD : un push d’image dans ECR déclenche CodePipeline, puis CodeDeploy bascule le trafic en blue/green, avec rollback possible.',
+        en: 'CI/CD pipeline: pushing an image to ECR triggers CodePipeline, then CodeDeploy shifts traffic blue/green, with rollback available.',
+      },
+      {
+        fr: 'Passage de 1 à 3 tâches pour le service client sans redéploiement ; estimation des coûts avec AWS Pricing Calculator et pilotage d’un budget cloud limité.',
+        en: 'Scaled the customer service from 1 to 3 tasks without redeploying; estimated costs with AWS Pricing Calculator and worked within a limited cloud budget.',
+      },
+    ],
+    pipeline: {
+      caption: {
+        fr: 'Une nouvelle image dans ECR suffit : la livraison blue/green est automatique.',
+        en: 'A new image in ECR is all it takes: the blue/green release is automatic.',
+      },
+      nodes: [
+        { id: 'img', label: 'Images', sub: 'Docker', col: 0, row: 0 },
+        { id: 'ecr', label: 'ECR', sub: { fr: 'images versionnées', en: 'versioned images' }, col: 1, row: 0 },
+        { id: 'pipe', label: 'CodePipeline', sub: { fr: 'déclenché au push', en: 'triggered on push' }, col: 2, row: 0 },
+        { id: 'deploy', label: 'CodeDeploy', sub: 'blue/green', col: 3, row: 0, accent: true },
+        { id: 'users', label: { fr: 'Utilisateurs', en: 'Users' }, sub: 'HTTP', col: 2, row: 1 },
+        { id: 'alb', label: 'ALB', sub: '/admin/* → admin', col: 3, row: 1 },
+        { id: 'ecs', label: 'ECS Fargate', sub: { fr: '2 services · 2 AZ', en: '2 services · 2 AZs' }, col: 4, row: 0.5 },
+        { id: 'db', label: 'MySQL', sub: 'Amazon RDS', col: 5, row: 0.5 },
+      ],
+      edges: [
+        ['img', 'ecr'],
+        ['ecr', 'pipe'],
+        ['pipe', 'deploy'],
+        ['deploy', 'ecs'],
+        ['users', 'alb'],
+        ['alb', 'ecs'],
+        ['ecs', 'db'],
+      ],
+    },
+    stack: ['AWS ECS Fargate', 'ECR', 'ALB', 'CodePipeline', 'CodeDeploy', 'Docker', 'Node.js', 'MySQL · RDS', 'CI/CD'],
+    metrics: [
+      { value: '2', label: { fr: 'microservices conteneurisés', en: 'containerised microservices' } },
+      { value: '2', label: { fr: 'zones de disponibilité', en: 'availability zones' } },
+      { value: '1 → 3', label: { fr: 'tâches client, sans redéploiement', en: 'customer tasks, no redeploy' } },
+      { value: '0', label: { fr: 'coupure pendant les livraisons', en: 'downtime during releases' } },
+    ],
+    lessons: [],
+    repoPublished: false,
+    credential: {
+      label: { fr: 'Badge AWS Academy (Credly)', en: 'AWS Academy badge (Credly)' },
+      url: 'https://www.credly.com/badges/1b064b53-716f-4d18-8d47-91d7617c7491/public_url',
+    },
+    screenshots: [
+      {
+        src: '/projects/aws-microservices/architecture.webp',
+        alt: {
+          fr: 'Architecture AWS : ALB, services ECS Fargate client et employé, base RDS MySQL, chaîne ECR, CodePipeline et CodeDeploy en blue/green',
+          en: 'AWS architecture: ALB, customer and employee ECS Fargate services, RDS MySQL database, ECR, CodePipeline and CodeDeploy blue/green chain',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'devsecops',
+    title: { fr: 'Intégration DevSecOps : analyse SAST et DAST', en: 'DevSecOps integration: SAST and DAST analysis' },
+    summary: {
+      fr: 'Audit de sécurité d’une application conteneurisée, corrections à la source et pipeline Jenkins qui bloque la livraison en cas de risque. Félicitations du jury.',
+      en: 'Security audit of a containerised application, root-cause fixes and a Jenkins pipeline that blocks delivery when a risk is found. Commended by the jury.',
+    },
+    period: '2026',
+    context: {
+      fr: 'Projet de fin d’année · Master 1 Cyberdéfense des SI (double diplôme HESTIM / INSA Lyon) · félicitations du jury',
+      en: 'End-of-year project · Master 1 in Information Systems Cyberdefence (HESTIM / INSA Lyon double degree) · commended by the jury',
+    },
+    domains: ['security', 'cloud'],
+    cover: 'devsecops',
+    problem: {
+      fr: 'Une application React / Django / PostgreSQL livrée en conteneurs peut cacher des failles à chaque niveau : le code, les dépendances, les images Docker et l’application en fonctionnement. Il fallait les mesurer, les corriger à la source, puis empêcher qu’elles reviennent à la livraison suivante.',
+      en: 'A React / Django / PostgreSQL app shipped in containers can hide flaws at every level: the code, the dependencies, the Docker images and the running application. They had to be measured, fixed at the source, then kept from coming back with the next release.',
+    },
+    approach: [
+      {
+        fr: 'Audit complet : analyse statique du code (SAST, SonarQube), des dépendances (SCA, pip-audit et npm audit), des images et Dockerfiles (Trivy), et de l’application en fonctionnement (DAST, OWASP ZAP).',
+        en: 'Full audit: static code analysis (SAST, SonarQube), dependencies (SCA, pip-audit and npm audit), images and Dockerfiles (Trivy), and the running application (DAST, OWASP ZAP).',
+      },
+      {
+        fr: 'Corrections ciblées sur les causes plutôt que sur les symptômes : build multi-étapes, images minimales, utilisateur non root.',
+        en: 'Fixes aimed at causes rather than symptoms: multi-stage builds, minimal images, non-root user.',
+      },
+      {
+        fr: 'Résultat : 66 % et 84 % de vulnérabilités en moins sur les images Docker.',
+        en: 'Result: 66% and 84% fewer vulnerabilities in the Docker images.',
+      },
+      {
+        fr: 'Pipeline Jenkins avec 5 Security Gates : la livraison est bloquée dès qu’un contrôle signale un risque.',
+        en: 'Jenkins pipeline with 5 Security Gates: delivery is blocked as soon as a check reports a risk.',
+      },
+    ],
+    pipeline: {
+      caption: {
+        fr: 'Chaque contrôle est une barrière : un risque détecté bloque la livraison.',
+        en: 'Each check is a gate: a detected risk blocks the release.',
+      },
+      nodes: [
+        { id: 'code', label: 'Code', sub: 'React · Django', col: 0, row: 0.5 },
+        { id: 'sast', label: 'SAST', sub: 'SonarQube', col: 1, row: 0 },
+        { id: 'sca', label: 'SCA', sub: 'pip-audit · npm audit', col: 1, row: 1 },
+        { id: 'img', label: 'Images', sub: 'Trivy', col: 2, row: 0.5 },
+        { id: 'dast', label: 'DAST', sub: 'OWASP ZAP', col: 3, row: 0.5 },
+        { id: 'gates', label: 'Security Gates', sub: { fr: '5 · Jenkins', en: '5 · Jenkins' }, col: 4, row: 0.5, accent: true },
+        { id: 'ship', label: { fr: 'Livraison', en: 'Release' }, sub: 'Docker Compose', col: 5, row: 0.5 },
+      ],
+      edges: [
+        ['code', 'sast'],
+        ['code', 'sca'],
+        ['sast', 'img'],
+        ['sca', 'img'],
+        ['img', 'dast'],
+        ['dast', 'gates'],
+        ['gates', 'ship'],
+      ],
+    },
+    stack: ['SonarQube', 'OWASP ZAP', 'Trivy', 'pip-audit', 'npm audit', 'Jenkins', 'Docker', 'Docker Compose'],
+    metrics: [
+      {
+        value: { fr: '66 % · 84 %', en: '66% · 84%' },
+        label: { fr: 'de vulnérabilités en moins sur les images', en: 'fewer vulnerabilities in the images' },
+      },
+      { value: '5', label: { fr: 'Security Gates dans Jenkins', en: 'Security Gates in Jenkins' } },
+      { value: '4', label: { fr: 'types d’analyse : SAST, SCA, images, DAST', en: 'kinds of analysis: SAST, SCA, images, DAST' } },
+    ],
+    lessons: [],
+    repoPublished: false,
+    screenshots: [],
+  },
+  {
+    slug: 'shopsmart',
+    title: { fr: 'ShopSmart : gestion agile d’un projet e-commerce', en: 'ShopSmart: agile management of an e-commerce project' },
+    summary: {
+      fr: 'Un projet e-commerce mené en Scrum dans Jira, sur 3 sprints d’une semaine, où j’ai tenu le rôle de Scrum Master.',
+      en: 'An e-commerce project run with Scrum in Jira, over 3 one-week sprints, where I was the Scrum Master.',
+    },
+    period: '2025 / 2026',
+    context: {
+      fr: 'HESTIM · module Management de projets agiles · équipe de 4 · Scrum Master',
+      en: 'HESTIM · Agile project management course · team of 4 · Scrum Master',
+    },
+    domains: ['pm'],
+    cover: 'scrum',
+    problem: {
+      fr: 'Faire avancer une équipe de 4 sur un projet e-commerce : transformer le besoin en backlog clair, estimer l’effort, livrer par itérations courtes et rendre l’avancement visible pour tous.',
+      en: 'Moving a team of 4 forward on an e-commerce project: turning the need into a clear backlog, estimating effort, delivering in short iterations and making progress visible to everyone.',
+    },
+    approach: [
+      {
+        fr: 'Projet Scrum dans Jira : backlog de 9 User Stories avec critères d’acceptation, estimées en Story Points (suite de Fibonacci, Planning Poker).',
+        en: 'Scrum project in Jira: a backlog of 9 User Stories with acceptance criteria, estimated in Story Points (Fibonacci scale, Planning Poker).',
+      },
+      {
+        fr: '3 sprints d’une semaine, tableau Scrum et burndown chart ; sprint planning, daily stand-ups, sprint review et rétrospective.',
+        en: '3 one-week sprints, Scrum board and burndown chart; sprint planning, daily stand-ups, sprint review and retrospective.',
+      },
+      {
+        fr: 'Rôle de Scrum Master : animation des cérémonies, levée des obstacles, courte formation de l’équipe à Jira, ajustements du backlog.',
+        en: 'Scrum Master role: running the ceremonies, removing blockers, a short Jira training for the team, backlog adjustments.',
+      },
+    ],
+    pipeline: {
+      caption: {
+        fr: 'Le cycle Scrum, joué 3 fois : un sprint d’une semaine à chaque tour.',
+        en: 'The Scrum cycle, run 3 times: one week-long sprint per round.',
+      },
+      nodes: [
+        { id: 'backlog', label: 'Backlog', sub: '9 User Stories', col: 0, row: 0 },
+        { id: 'poker', label: { fr: 'Estimation', en: 'Estimation' }, sub: 'Planning Poker', col: 1, row: 0 },
+        { id: 'plan', label: 'Sprint planning', sub: 'Jira', col: 2, row: 0 },
+        { id: 'sprint', label: 'Sprint', sub: { fr: '1 semaine · daily', en: '1 week · daily' }, col: 3, row: 0, accent: true },
+        { id: 'review', label: 'Review', sub: 'burndown', col: 4, row: 0 },
+        { id: 'retro', label: { fr: 'Rétrospective', en: 'Retrospective' }, sub: { fr: 'ajustements', en: 'adjustments' }, col: 5, row: 0 },
+      ],
+      edges: [
+        ['backlog', 'poker'],
+        ['poker', 'plan'],
+        ['plan', 'sprint'],
+        ['sprint', 'review'],
+        ['review', 'retro'],
+      ],
+    },
+    stack: ['Jira', 'Scrum'],
+    metrics: [
+      { value: '9', label: { fr: 'User Stories estimées', en: 'estimated User Stories' } },
+      { value: '3', label: { fr: 'sprints d’une semaine', en: 'one-week sprints' } },
+      { value: '4', label: { fr: 'personnes dans l’équipe', en: 'people on the team' } },
+    ],
+    lessons: [],
+    repoPublished: false,
+    screenshots: [],
+  },
   {
     slug: 'reputation-check',
     title: { fr: 'Vérification de réputation KYC / LCB-FT', en: 'KYC / AML reputation screening' },
@@ -233,7 +539,6 @@ export const projects: Project[] = [
     },
     domains: ['data', 'ai'],
     cover: 'sentinel',
-    featured: true,
     problem: {
       fr: 'Dans un port, un incendie ou une fuite chimique doit être détecté en secondes, alors que les capteurs produisent du bruit en continu et qu’aucune étiquette d’anomalie n’existe à l’avance.',
       en: 'In a port, a fire or chemical leak must be detected within seconds, while sensors produce constant noise and no anomaly labels exist in advance.',
@@ -532,5 +837,25 @@ export const projects: Project[] = [
     screenshots: [],
   },
 ]
+
+// Ordre d'affichage : projet en cours d'abord, puis du plus marquant au plus ancien.
+const ORDER = [
+  'batteries-ve',
+  'reputation-check',
+  'aws-microservices',
+  'devsecops',
+  'orientation-clinique',
+  'sentinel',
+  'shopsmart',
+  'docmind-rag',
+  'energie-menage',
+  'agent-trading',
+]
+export const projects: Project[] = ORDER.map((slug) => {
+  const p = all.find((x) => x.slug === slug)
+  if (!p) throw new Error(`projet inconnu : ${slug}`)
+  return p
+})
+if (projects.length !== all.length) throw new Error('projects.ts : un projet manque dans ORDER')
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug)
