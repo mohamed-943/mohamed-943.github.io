@@ -3,6 +3,7 @@ import type { Pipeline } from '../data/types'
 import { useT } from '../i18n'
 import { ui } from '../i18n/ui'
 import { gsap, useGSAP, prefersReducedMotion } from '../lib/motion'
+import { stagger } from '../lib/reveal'
 import { prepareStrokes, LEN } from './covers/useCoverTimeline'
 import './pipeline.css'
 
@@ -21,6 +22,9 @@ export default function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
   const maxRow = Math.max(...pipeline.nodes.map((n) => n.row))
   const W = PAD * 2 + maxCol * CW + BW
   const H = PAD * 2 + maxRow * RH + BH
+  // Version mobile : une étape par colonne, nœuds de la colonne dans l'ordre des lignes.
+  const cols = [...new Set(pipeline.nodes.map((n) => n.col))].sort((a, b) => a - b)
+  const steps = cols.map((c) => pipeline.nodes.filter((n) => n.col === c).sort((a, b) => a.row - b.row))
   const pos = Object.fromEntries(pipeline.nodes.map((n) => [n.id, { x: PAD + n.col * CW, y: PAD + n.row * RH, n }]))
 
   const edgePath = (a: string, b: string) => {
@@ -49,7 +53,8 @@ export default function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
   useGSAP(
     () => {
       const q = gsap.utils.selector(ref)
-      if (prefersReducedMotion() || !ref.current) return
+      // Sur mobile, le schéma est remplacé par la liste d'étapes (.pl-steps) : rien à animer.
+      if (prefersReducedMotion() || !ref.current || ref.current.offsetParent === null) return
       prepareStrokes(ref.current)
       const tl = gsap.timeline({ scrollTrigger: { trigger: ref.current, start: 'top 78%' } })
       tl.from(q('.pl-node'), { opacity: 0, y: 14, duration: 0.7, stagger: (i) => Number(q('.pl-node')[i].getAttribute('data-col')) * 0.14 })
@@ -100,6 +105,21 @@ export default function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
           })}
         </svg>
       </div>
+      <ol className="pl-steps" aria-label={t(pipeline.caption)}>
+        {steps.map((nodes, i) => (
+          <li key={i} className="pl-step" data-reveal style={stagger(i, 90)}>
+            <span className="pl-step-dot" aria-hidden="true" />
+            <div className={`pl-step-nodes${nodes.length > 1 ? ' is-multi' : ''}`}>
+              {nodes.map((n) => (
+                <div key={n.id} className={`pl-chip${n.accent ? ' is-accent' : ''}`}>
+                  <b>{t(n.label)}</b>
+                  {n.sub && <small>{t(n.sub)}</small>}
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
       <figcaption>{t(pipeline.caption)}</figcaption>
     </figure>
   )

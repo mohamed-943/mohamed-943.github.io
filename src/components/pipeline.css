@@ -58,3 +58,102 @@
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+/* ── Mobile : étapes verticales ────────────────────────── */
+.pl-steps {
+  display: none;
+}
+@media (max-width: 640px) {
+  .pipeline {
+    padding: 18px 16px 14px;
+  }
+  .pipeline-scroll {
+    display: none;
+  }
+  .pl-steps {
+    display: grid;
+    gap: 14px;
+    padding: 4px 0 12px;
+  }
+  .pl-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  /* Liaison verticale entre deux étapes, parcourue par un signal */
+  .pl-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 36px;
+    bottom: -12px;
+    width: 2px;
+    border-radius: 2px;
+    background:
+      linear-gradient(var(--accent), var(--accent)) no-repeat 0 -14px / 100% 14px,
+      var(--accent-soft);
+    animation: pl-flow 2.2s var(--ease-out, ease) infinite;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes pl-flow {
+    to {
+      background-position:
+        0 calc(100% + 14px),
+        0 0;
+    }
+  }
+  .pl-step-dot {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    margin-top: 6px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .pl-step-dot::after {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  .pl-step-nodes {
+    display: grid;
+    gap: 8px;
+  }
+  .pl-step-nodes.is-multi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .pl-chip b {
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .pl-chip small {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    overflow-wrap: anywhere;
+  }
+  .pl-chip.is-accent {
+    border-color: var(--alert);
+    background: var(--alert-soft);
+  }
+  .pl-chip.is-accent b {
+    color: var(--alert);
+  }
+}

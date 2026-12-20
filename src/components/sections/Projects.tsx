@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { projects } from '../../data/projects'
 import type { Project } from '../../data/types'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { paths, useLang, useT } from '../../i18n'
 import { ui } from '../../i18n/ui'
+import { prefersReducedMotion } from '../../lib/motion'
 import { stagger } from '../../lib/reveal'
 import ProjectCover from '../covers/ProjectCover'
-import { ArrowIcon } from '../Icons'
+import { ArrowIcon, ArrowLeftIcon } from '../Icons'
 import { TechTag } from '../TechLogo'
 import SectionHead from './SectionHead'
 import './projects.css'
@@ -71,10 +72,37 @@ function ProjectCard({ p, featured, index }: { p: Project; featured?: boolean; i
   )
 }
 
+/**
+ * Carrousel horizontal (mobile) : suit la carte affichée pendant le glissement
+ * et permet d'avancer ou de reculer avec les boutons.
+ */
+function useRail(count: number) {
+  const ref = useRef<HTMLUListElement>(null)
+  const [index, setIndex] = useState(0)
+  const step = () => {
+    const items = ref.current?.children
+    if (!items || items.length < 2) return 1
+    return (items[1] as HTMLElement).offsetLeft - (items[0] as HTMLElement).offsetLeft || 1
+  }
+  const onScroll = () => {
+    const el = ref.current
+    if (!el) return
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4
+    setIndex(atEnd ? count - 1 : Math.round(el.scrollLeft / step()))
+  }
+  const go = (i: number) => {
+    const target = Math.max(0, Math.min(count - 1, i))
+    ref.current?.scrollTo({ left: target * step(), behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  }
+  return { ref, index, onScroll, go }
+}
+
 export default function Projects() {
   const t = useT()
   const featured = projects.filter((p) => p.featured)
   const others = projects.filter((p) => !p.featured)
+  const isRail = useMediaQuery('(max-width: 720px)')
+  const { ref: railRef, index: railIndex, onScroll: onRailScroll, go } = useRail(others.length)
 
   return (
     <section className="section section-alt projects" id="projects" aria-labelledby="projects-title">
@@ -93,14 +121,48 @@ export default function Projects() {
           ))}
         </ul>
 
-        <h3 className="pj-subhead" data-reveal>
-          {t(ui.projects.more)}
-        </h3>
-        <ul className="pj-grid">
+        <div className="pj-subrow" data-reveal>
+          <h3 className="pj-subhead" id="projects-more">
+            {t(ui.projects.more)}
+          </h3>
+          {isRail && (
+            <div className="pj-rail-nav">
+              <span className="pj-rail-count" aria-live="polite">
+                <b>{railIndex + 1}</b> / {others.length}
+              </span>
+              <button
+                type="button"
+                className="pj-rail-btn"
+                onClick={() => go(railIndex - 1)}
+                disabled={railIndex === 0}
+                aria-label={t(ui.projects.prev)}
+              >
+                <ArrowLeftIcon />
+              </button>
+              <button
+                type="button"
+                className="pj-rail-btn"
+                onClick={() => go(railIndex + 1)}
+                disabled={railIndex === others.length - 1}
+                aria-label={t(ui.projects.next)}
+              >
+                <ArrowIcon />
+              </button>
+            </div>
+          )}
+        </div>
+        <ul className="pj-grid" ref={railRef} onScroll={isRail ? onRailScroll : undefined} aria-labelledby="projects-more">
           {others.map((p, i) => (
             <ProjectCard key={p.slug} p={p} index={i} />
           ))}
         </ul>
+        {isRail && (
+          <div className="pj-rail-progress" aria-hidden="true">
+            {others.map((p, i) => (
+              <span key={p.slug} className={i === railIndex ? 'is-on' : undefined} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

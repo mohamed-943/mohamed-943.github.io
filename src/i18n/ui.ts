@@ -55,6 +55,8 @@ export const ui = {
     featured: { fr: 'Projet phare', en: 'Featured' },
     more: { fr: 'Autres projets', en: 'More projects' },
     read: { fr: 'Lire l’étude de cas', en: 'Read the case study' },
+    prev: { fr: 'Projet précédent', en: 'Previous project' },
+    next: { fr: 'Projet suivant', en: 'Next project' },
   },
   domains: {
     ai: { fr: 'IA', en: 'AI' },

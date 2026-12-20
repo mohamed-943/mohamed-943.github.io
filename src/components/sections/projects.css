@@ -7,8 +7,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
-.pj-subhead {
+.pj-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin: clamp(48px, 7vw, 72px) 0 22px;
+}
+.pj-subhead {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 500;
@@ -27,11 +33,33 @@
     box-shadow 0.45s var(--ease-out),
     border-color 0.3s;
 }
-.pj-card:hover,
+@media (hover: hover) {
+  .pj-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--line-strong);
+  }
+}
 .pj-card:focus-within {
   transform: translateY(-4px);
   box-shadow: var(--shadow-hover);
   border-color: var(--line-strong);
+}
+/* Écran tactile : retour visuel immédiat quand on appuie sur une carte */
+@media (hover: none) {
+  .pj-card {
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.18s var(--ease-out),
+      border-color 0.2s;
+  }
+  .pj-card:active {
+    transform: scale(0.985);
+    border-color: var(--accent);
+  }
+  .pj-card:focus-within {
+    transform: none;
+  }
 }
 /* Une carte remplit toute la hauteur de sa ligne de grille */
 .pj-grid > li,
@@ -176,11 +204,157 @@
     padding: 22px 24px 24px;
   }
 }
+/* ── Mobile ─────────────────────────────────────────────
+   Projets phares : cartes plus compactes.
+   Autres projets : carrousel qu'on fait glisser, la carte suivante dépasse pour inviter au geste. */
+.pj-rail-nav,
+.pj-rail-progress {
+  display: none;
+}
+
 @media (max-width: 720px) {
-  .pj-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .pj-featured {
+    gap: 16px;
+  }
+  .pj-body,
+  .pj-card.is-featured .pj-body,
+  .pj-featured > li:nth-child(even) .pj-card .pj-body {
+    gap: 10px;
+    padding: 18px 18px 20px;
+  }
+  .pj-media,
+  .pj-card.is-featured .pj-media {
+    padding: 8px 8px 0;
+  }
+  .pj-meta {
+    font-size: 0.72rem;
+  }
+  .is-featured .pj-title {
+    font-size: 1.32rem;
+  }
+  .pj-summary {
+    font-size: 0.95rem;
+    line-height: 1.55;
   }
   .pj-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding-block: 12px;
+  }
+  .pj-metrics dd {
+    font-size: 1.02rem;
+  }
+  .pj-metrics dt {
+    font-size: 0.72rem;
+  }
+  .pj-stack .tag {
+    height: 24px;
+    font-size: 0.72rem;
+  }
+  .pj-stack li:nth-child(n + 5) {
+    display: none;
+  }
+
+  /* Carrousel */
+  .pj-subrow {
+    margin: 44px 0 16px;
+  }
+  .pj-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 14px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter) 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .pj-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .pj-grid > li {
+    scroll-snap-align: start;
+  }
+  /* Les cartes du carrousel apparaissent avec la rangée, pas une par une pendant le glissement */
+  .pj-grid > li[data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .pj-grid .pj-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .pj-grid .pj-stack li:nth-child(n + 4) {
+    display: none;
+  }
+
+  .pj-rail-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pj-rail-count {
+    margin-right: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-feature-settings: 'tnum';
+  }
+  .pj-rail-count b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .pj-rail-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    transition:
+      background 0.2s,
+      border-color 0.2s,
+      opacity 0.2s,
+      transform 0.15s;
+  }
+  .pj-rail-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .pj-rail-btn:active:not(:disabled) {
+    transform: scale(0.92);
+    border-color: var(--accent);
+  }
+  .pj-rail-btn:disabled {
+    opacity: 0.35;
+  }
+
+  .pj-rail-progress {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .pj-rail-progress span {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    transition:
+      width 0.3s var(--ease-out),
+      background 0.3s;
+  }
+  .pj-rail-progress span.is-on {
+    width: 20px;
+    background: var(--accent);
   }
 }
