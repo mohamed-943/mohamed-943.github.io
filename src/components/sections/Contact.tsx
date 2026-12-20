@@ -68,14 +68,18 @@ export default function Contact() {
 
             <button className="ctc-email" onClick={copy} aria-live="polite">
               <MailIcon />
-              <span className="ctc-address">{profile.email}</span>
+              {/* Coupure possible avant « @ » : l'adresse reste entière sur petit écran */}
+              <span className="ctc-address">
+                {profile.email.split('@')[0]}
+                <wbr />@{profile.email.split('@')[1]}
+              </span>
               {copied ? (
                 <span className="ctc-copy is-done">
-                  <CheckIcon /> {t(ui.contact.copied)}
+                  <CheckIcon /> <span className="ctc-copy-label">{t(ui.contact.copied)}</span>
                 </span>
               ) : (
                 <span className="ctc-copy">
-                  <CopyIcon /> {t(ui.contact.copy)}
+                  <CopyIcon /> <span className="ctc-copy-label">{t(ui.contact.copy)}</span>
                 </span>
               )}
             </button>
