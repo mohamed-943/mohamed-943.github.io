@@ -1,15 +1,22 @@
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import Nav from './components/layout/Nav'
 import Footer from './components/layout/Footer'
 import Home from './pages/Home'
-import CaseStudy from './pages/CaseStudy'
 import NotFound from './pages/NotFound'
 import { LangContext, isLang, preferredLang, rememberLang, tr, type Lang } from './i18n'
 import { ui } from './i18n/ui'
 import { ScrollTrigger } from './lib/motion'
 import { useRevealObserver } from './lib/reveal'
 import { useCardSpotlight } from './lib/spotlight'
+
+// Études de cas chargées à la demande : l'accueil n'embarque pas leur code (schémas, mise en page).
+const CaseStudy = lazy(() => import('./pages/CaseStudy'))
+const caseStudy = (
+  <Suspense fallback={<main className="cs" id="contenu" />}>
+    <CaseStudy />
+  </Suspense>
+)
 
 /** À chaque changement de page : haut de page, ou ancre demandée (/fr/#projects). */
 function RouteScroll() {
@@ -91,8 +98,8 @@ export default function App() {
       <Route path="/projets/:slug" element={<LegacyProject />} />
       <Route path="/:lang" element={<LangLayout />}>
         <Route index element={<Home />} />
-        <Route path="projets/:slug" element={<CaseStudy />} />
-        <Route path="projects/:slug" element={<CaseStudy />} />
+        <Route path="projets/:slug" element={caseStudy} />
+        <Route path="projects/:slug" element={caseStudy} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="*" element={<Lost />} />
