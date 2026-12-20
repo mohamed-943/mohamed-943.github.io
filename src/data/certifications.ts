@@ -21,6 +21,14 @@ export const certifications: Certification[] = [
   },
   { title: 'Tools for Data Science', issuer: 'IBM', date: { fr: 'janv. 2026', en: 'Jan 2026' }, year: 2026, domain: 'ai-data' },
   { title: 'What is Data Science?', issuer: 'IBM', date: { fr: 'juin 2026', en: 'Jun 2026' }, year: 2026, domain: 'ai-data' },
+  { title: 'Data Science Orientation', issuer: 'IBM', date: { fr: 'déc. 2025', en: 'Dec 2025' }, year: 2025, domain: 'ai-data' },
+  {
+    title: 'Microsoft 365 Fundamentals',
+    issuer: 'Microsoft',
+    date: { fr: 'janv. 2026', en: 'Jan 2026' },
+    year: 2026,
+    domain: 'cloud-network',
+  },
   {
     title: 'Relational Database Administration (DBA)',
     issuer: 'IBM',
