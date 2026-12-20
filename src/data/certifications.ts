@@ -3,20 +3,29 @@ import type { Certification } from './types'
 // Ajouter `url` vers la page de vérification (Coursera, Credly…) quand elle est disponible.
 export const certifications: Certification[] = [
   {
+    title: 'AWS Academy Graduate · Microservices and CI/CD Pipeline Builder',
+    issuer: 'AWS Academy',
+    date: { fr: 'déc. 2026', en: 'Dec 2026' },
+    year: 2026,
+    domain: 'cloud-network',
+    featured: true,
+    url: 'https://www.credly.com/badges/1b064b53-716f-4d18-8d47-91d7617c7491/public_url',
+  },
+  {
     title: 'Machine Learning with Python',
     issuer: 'IBM',
-    date: { fr: 'juin 2026', en: 'Jun 2026' },
+    date: { fr: 'avr. 2026', en: 'Apr 2026' },
     year: 2026,
     domain: 'ai-data',
     featured: true,
   },
-  { title: 'Tools for Data Science', issuer: 'IBM', date: { fr: 'juin 2026', en: 'Jun 2026' }, year: 2026, domain: 'ai-data' },
+  { title: 'Tools for Data Science', issuer: 'IBM', date: { fr: 'janv. 2026', en: 'Jan 2026' }, year: 2026, domain: 'ai-data' },
   { title: 'What is Data Science?', issuer: 'IBM', date: { fr: 'juin 2026', en: 'Jun 2026' }, year: 2026, domain: 'ai-data' },
   {
     title: 'Relational Database Administration (DBA)',
     issuer: 'IBM',
-    date: { fr: 'août 2025', en: 'Aug 2025' },
-    year: 2025,
+    date: { fr: 'janv. 2026', en: 'Jan 2026' },
+    year: 2026,
     domain: 'databases',
     featured: true,
   },
@@ -48,8 +57,8 @@ export const certifications: Certification[] = [
   {
     title: 'Hands-on Introduction to Linux Commands and Shell Scripting',
     issuer: 'IBM',
-    date: { fr: 'nov. 2023', en: 'Nov 2023' },
-    year: 2023,
+    date: { fr: 'janv. 2026', en: 'Jan 2026' },
+    year: 2026,
     domain: 'cloud-network',
   },
   {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { certifications, inProgress } from '../../data/certifications'
+import { profile } from '../../data/profile'
 import type { CertDomain } from '../../data/types'
 import { useLang, useT } from '../../i18n'
 import { ui } from '../../i18n/ui'
@@ -70,6 +71,12 @@ export default function Certifications() {
             </li>
           ))}
         </ul>
+
+        <p className="ct-profile" data-reveal>
+          <a className="link-arrow" href={profile.credly} target="_blank" rel="noreferrer">
+            {t(ui.certs.credly)} <ArrowIcon />
+          </a>
+        </p>
       </div>
     </section>
   )

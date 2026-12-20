@@ -92,6 +92,7 @@ export const ui = {
     filter: { fr: 'Filtrer par domaine', en: 'Filter by field' },
     featured: { fr: 'Mise en avant', en: 'Highlighted' },
     verify: { fr: 'Vérifier', en: 'Verify' },
+    credly: { fr: 'Tous mes badges sur Credly', en: 'All my badges on Credly' },
   },
   certDomains: {
     'ai-data': { fr: 'IA & Data', en: 'AI & Data' },

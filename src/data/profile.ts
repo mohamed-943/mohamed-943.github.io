@@ -23,6 +23,7 @@ export const profile = {
   phone: '+212 6 60 63 74 61',
   linkedin: 'https://www.linkedin.com/in/mohamed-traor%C3%A9-737547361',
   github: 'https://github.com/mohamed-943',
+  credly: 'https://www.credly.com/users/mohamed-traore.9dccfdef',
   photo: '/img/mohamed.jpg',
   cv: {
     ai: '/cv/CV_Mohamed_Traore_AI_Engineer.pdf',
