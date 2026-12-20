@@ -28,7 +28,27 @@ export const skills: SkillGroup[] = [
   },
   {
     name: { fr: 'Cloud et DevOps', en: 'Cloud and DevOps' },
-    items: ['AWS', 'Docker', 'Docker Compose', 'Git', 'GitHub Actions', 'Linux', 'Nginx', 'Gunicorn'],
+    items: [
+      'AWS',
+      'ECS Fargate',
+      'ECR',
+      'ALB',
+      'CodePipeline',
+      'CodeDeploy',
+      'CI/CD blue/green',
+      'Jenkins',
+      'Docker',
+      'Docker Compose',
+      'Git',
+      'GitHub Actions',
+      'Linux',
+      'Nginx',
+      'Gunicorn',
+    ],
+  },
+  {
+    name: 'MLOps',
+    items: ['MLflow', 'GitHub Actions', 'pytest', 'Evidently AI', 'Streamlit', 'XGBoost'],
   },
   {
     name: { fr: 'Sécurité et conformité', en: 'Security and compliance' },
@@ -39,7 +59,16 @@ export const skills: SkillGroup[] = [
       'EBIOS RM',
       'Security Onion',
       { fr: 'Sécurité réseau', en: 'Network security' },
+      'SonarQube',
+      'OWASP ZAP',
+      'Trivy',
+      'pip-audit / npm audit',
+      { fr: 'Durcissement d’images Docker', en: 'Docker image hardening' },
     ],
+  },
+  {
+    name: { fr: 'Gestion de projet', en: 'Project management' },
+    items: ['Scrum', 'Jira', 'User Stories'],
   },
 ]
 
@@ -60,5 +89,8 @@ export const marquee = [
   'React',
   'Docker',
   'GitHub Actions',
+  'MLflow',
+  'XGBoost',
+  'Jenkins',
   'AWS',
 ]
