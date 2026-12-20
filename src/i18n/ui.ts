@@ -95,6 +95,11 @@ export const ui = {
     featured: { fr: 'Mise en avant', en: 'Highlighted' },
     verify: { fr: 'Vérifier', en: 'Verify' },
     credly: { fr: 'Tous mes badges sur Credly', en: 'All my badges on Credly' },
+    showMore: {
+      fr: (n: number) => `Voir les ${n} autres`,
+      en: (n: number) => `Show the other ${n}`,
+    },
+    showLess: { fr: 'Réduire la liste', en: 'Show fewer' },
   },
   certDomains: {
     'ai-data': { fr: 'IA & Data', en: 'AI & Data' },

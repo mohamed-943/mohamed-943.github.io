@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { certifications, inProgress } from '../../data/certifications'
 import { profile } from '../../data/profile'
 import type { CertDomain } from '../../data/types'
@@ -10,6 +11,8 @@ import SectionHead from './SectionHead'
 import './certifications.css'
 
 type Filter = 'all' | CertDomain
+/** Sur mobile, la liste est repliée au-delà de ce nombre de certificats. */
+const MOBILE_LIMIT = 6
 const FILTERS: Filter[] = ['all', 'ai-data', 'databases', 'cloud-network', 'programming', 'project-management']
 
 export default function Certifications() {
@@ -24,6 +27,15 @@ export default function Certifications() {
         .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.year - a.year),
     [filter],
   )
+  const isMobile = useMediaQuery('(max-width: 600px)')
+  const [expanded, setExpanded] = useState(false)
+  // Pas de bouton pour masquer un seul certificat
+  const collapsible = isMobile && shown.length > MOBILE_LIMIT + 1
+  const visible = collapsible && !expanded ? shown.slice(0, MOBILE_LIMIT) : shown
+  const toggle = () => {
+    if (expanded) document.getElementById('certifications')?.scrollIntoView({ block: 'start' })
+    setExpanded(!expanded)
+  }
   const ongoing = inProgress.map((p) => `${p.title} (${t(p.progress)})`).join(t(ui.certs.and))
 
   return (
@@ -46,8 +58,8 @@ export default function Certifications() {
         </div>
 
         {/* key : la grille est recréée à chaque filtre, les cartes réapparaissent en cascade */}
-        <ul className="ct-grid" key={filter} aria-live="polite">
-          {shown.map((c, i) => (
+        <ul className="ct-grid" id="ct-list" key={filter} aria-live="polite">
+          {visible.map((c, i) => (
             <li key={t(c.title)} data-reveal style={stagger(i, 45)}>
               <article className={`ct-card card${c.featured ? ' is-featured' : ''}`}>
                 <p className="ct-domain">{t(ui.certDomains[c.domain])}</p>
@@ -71,6 +83,13 @@ export default function Certifications() {
             </li>
           ))}
         </ul>
+
+        {collapsible && (
+          <button type="button" className="ct-more" aria-expanded={expanded} aria-controls="ct-list" onClick={toggle}>
+            {expanded ? t(ui.certs.showLess) : ui.certs.showMore[lang](shown.length - MOBILE_LIMIT)}
+            <ArrowIcon />
+          </button>
+        )}
 
         <p className="ct-profile" data-reveal>
           <a className="link-arrow" href={profile.credly} target="_blank" rel="noreferrer">
