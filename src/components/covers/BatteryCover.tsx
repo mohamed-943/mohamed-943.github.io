@@ -82,7 +82,7 @@ export default function BatteryCover({ active }: { active: boolean }) {
         <line x1={X0} x2={X1} y1={Y_LOW} y2={Y_LOW} stroke={C.line} />
         <g className="bt-limit">
           <line x1={X0} x2={X1} y1={Y45} y2={Y45} stroke={C.alert} strokeDasharray="5 6" strokeWidth="1.4" />
-          <text x={X1} y={Y45 - 8} textAnchor="end" fill={C.alert} fontSize="12" fontFamily="var(--font-sans)">
+          <text x={X0} y={Y45 - 8} fill={C.alert} fontSize="12" fontFamily="var(--font-sans)">
             {L.limit}
           </text>
         </g>
