@@ -28,7 +28,7 @@ const buildDate = new Date().toISOString().slice(0, 10)
 const EN_META = {
   title: 'Mohamed Traoré | AI Engineer and Data Engineer',
   description:
-    'AI & Big Data engineering student (HESTIM, double degree with UPHF). Agentic AI systems and reliable, traceable, compliant data pipelines. Final-year internship from February 2027.',
+    'AI & Big Data engineering student (HESTIM, double degree with INSA Lyon). Agentic AI systems and reliable, traceable, compliant data pipelines. Final-year internship from February 2027.',
 }
 const spaPages = (): Plugin => ({
   name: 'spa-pages',

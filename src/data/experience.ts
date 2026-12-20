@@ -17,8 +17,8 @@ export const experiences: Experience[] = [
         en: 'Built fault-tolerant parallel collection and identity resolution against namesakes.',
       },
       {
-        fr: 'Développé un classifieur NLP en 5 langues et un score de risque pondéré ; chaque appel IA est tracé pour l’audit.',
-        en: 'Developed a 5-language NLP classifier and a weighted risk score; every AI call is logged for audit.',
+        fr: 'Construit un score de risque pondéré sur 4 facteurs ; chaque appel IA est tracé pour l’audit.',
+        en: 'Built a 4-factor weighted risk score; every AI call is logged for audit.',
       },
       {
         fr: 'Validé le module par 49 tests unitaires, environ 20 tests d’intégration et 8 scénarios de bout en bout.',

@@ -92,6 +92,11 @@ export default function Contact() {
                 </a>
               </li>
               <li>
+                <a href={asset(profile.cv.dataIa)} download>
+                  <DownloadIcon /> {t(ui.hero.cvDataIa)}
+                </a>
+              </li>
+              <li>
                 <a href={asset(profile.cv.ai)} download>
                   <DownloadIcon /> {t(ui.hero.cvAi)}
                 </a>

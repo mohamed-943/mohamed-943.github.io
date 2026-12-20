@@ -97,6 +97,7 @@ describe('profil', () => {
   it('les CV et la photo existent', () => {
     expect(existsSync(pub(profile.cv.ai))).toBe(true)
     expect(existsSync(pub(profile.cv.data))).toBe(true)
+    expect(existsSync(pub(profile.cv.dataIa))).toBe(true)
     expect(existsSync(pub(profile.photo))).toBe(true)
   })
   it('a une adresse e-mail valide', () => {

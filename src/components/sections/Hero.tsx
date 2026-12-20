@@ -135,6 +135,9 @@ export default function Hero() {
             <Link className="btn btn-primary" to={paths.home(lang, 'projects')}>
               {t(ui.hero.seeProjects)} <ArrowIcon />
             </Link>
+            <a className="btn btn-ghost" href={asset(profile.cv.dataIa)} download>
+              <DownloadIcon /> {t(ui.hero.cvDataIa)}
+            </a>
             <a className="btn btn-ghost" href={asset(profile.cv.ai)} download>
               <DownloadIcon /> {t(ui.hero.cvAi)}
             </a>
@@ -145,7 +148,7 @@ export default function Hero() {
 
           <div className="hero-meta" data-reveal style={stagger(5)}>
             <p className="hero-place">
-              <PinIcon /> {profile.location} · {t(profile.mobility)}
+              <PinIcon /> {t(profile.mobility)}
             </p>
             <div className="hero-social">
               <a className="icon-btn" href={profile.github} target="_blank" rel="noreferrer">

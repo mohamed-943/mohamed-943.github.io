@@ -5,8 +5,8 @@ export const ui = {
   meta: {
     homeTitle: { fr: 'Mohamed Traoré | AI Engineer et Data Engineer', en: 'Mohamed Traoré | AI Engineer and Data Engineer' },
     description: {
-      fr: 'Élève ingénieur IA & Big Data (HESTIM, double diplôme UPHF). Systèmes d’IA agentique et pipelines de données fiables, traçables et conformes. Stage PFE dès février 2027.',
-      en: 'AI & Big Data engineering student (HESTIM, double degree with UPHF). Agentic AI systems and reliable, traceable, compliant data pipelines. Final-year internship from February 2027.',
+      fr: 'Élève ingénieur IA & Big Data (HESTIM, double diplôme INSA Lyon). Systèmes d’IA agentique et pipelines de données fiables, traçables et conformes. Stage PFE dès février 2027.',
+      en: 'AI & Big Data engineering student (HESTIM, double degree with INSA Lyon). Agentic AI systems and reliable, traceable, compliant data pipelines. Final-year internship from February 2027.',
     },
   },
   nav: {
@@ -29,6 +29,7 @@ export const ui = {
     seeProjects: { fr: 'Voir les projets', en: 'See my projects' },
     cvAi: { fr: 'CV AI Engineer', en: 'AI Engineer résumé' },
     cvData: { fr: 'CV Data Engineer', en: 'Data Engineer résumé' },
+    cvDataIa: { fr: 'CV Data & IA', en: 'Data & AI résumé' },
     scroll: { fr: 'Défiler', en: 'Scroll' },
     stackLabel: { fr: 'Outils que j’utilise', en: 'Tools I use' },
   },

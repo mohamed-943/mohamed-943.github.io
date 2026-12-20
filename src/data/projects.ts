@@ -36,8 +36,8 @@ export const projects: Project[] = [
         en: 'An orchestrator and four specialised agents (press, legal, social, validation) working on the same resolved identity.',
       },
       {
-        fr: 'Classifieur NLP multilingue (français, anglais, arabe, russe, chinois) : translittération, suppression des diacritiques, cinq catégories de risque et lecture du contexte pour ne pas signaler un expert anti-blanchiment comme suspect.',
-        en: 'Multilingual NLP classifier (French, English, Arabic, Russian, Chinese): transliteration, diacritic stripping, five risk categories and context reading so that an anti-money-laundering expert is not flagged as a suspect.',
+        fr: 'Classement des articles par catégorie de risque, avec lecture du contexte pour ne pas signaler un expert anti-blanchiment comme suspect.',
+        en: 'Articles sorted by risk category, with context reading so that an anti-money-laundering expert is not flagged as a suspect.',
       },
       {
         fr: 'Score pondéré sur 4 facteurs (sanctions/PEP 40 %, volume négatif 25 %, gravité 20 %, fraîcheur et crédibilité 15 %), plafonné automatiquement en cas de sanction active.',
@@ -75,8 +75,8 @@ export const projects: Project[] = [
         { id: 'orch', label: { fr: 'Orchestrateur', en: 'Orchestrator' }, sub: { fr: '4 agents', en: '4 agents' }, col: 3, row: 1.5 },
         {
           id: 'nlp',
-          label: { fr: 'Classifieur', en: 'Classifier' },
-          sub: { fr: 'NLP · 5 langues', en: 'NLP · 5 languages' },
+          label: { fr: 'Analyse', en: 'Analysis' },
+          sub: { fr: 'catégories de risque', en: 'risk categories' },
           col: 4,
           row: 0.75,
         },
@@ -105,7 +105,7 @@ export const projects: Project[] = [
     stack: ['Node.js 24', 'Express', 'React 18', 'Vite', 'PostgreSQL', 'Playwright', 'Groq · Llama', 'Git'],
     metrics: [
       { value: '20–40 s', label: { fr: 'par rapport complet', en: 'per full report' } },
-      { value: '5', label: { fr: 'langues analysées', en: 'languages analysed' } },
+      { value: '4', label: { fr: 'facteurs de risque pondérés', en: 'weighted risk factors' } },
       { value: '49', label: { fr: 'tests unitaires', en: 'unit tests' } },
       { value: '8', label: { fr: 'scénarios de bout en bout', en: 'end-to-end scenarios' } },
     ],
