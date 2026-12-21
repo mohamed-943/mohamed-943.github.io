@@ -8,7 +8,16 @@ export const isLang = (v: unknown): v is Lang => v === 'fr' || v === 'en'
 /** Texte traduit, ou texte identique dans les deux langues (nom d'outil, sigle…). */
 export type Txt = string | { readonly fr: string; readonly en: string }
 
-export const tr = (t: Txt, lang: Lang): string => (typeof t === 'string' ? t : t[lang])
+/**
+ * Typographie française : espace insécable avant « : ; ! ? » » et après « « »,
+ * pour que la ponctuation ne parte jamais seule en début de ligne.
+ */
+const frTypo = (s: string) => s.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')
+
+export const tr = (t: Txt, lang: Lang): string => {
+  const s = typeof t === 'string' ? t : t[lang]
+  return lang === 'fr' ? frTypo(s) : s
+}
 
 export const LangContext = createContext<Lang>('fr')
 export const useLang = () => useContext(LangContext)
