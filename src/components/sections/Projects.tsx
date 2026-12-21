@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { projects } from '../../data/projects'
 import type { Project } from '../../data/types'
@@ -72,37 +72,52 @@ function ProjectCard({ p, featured, index }: { p: Project; featured?: boolean; i
   )
 }
 
+/** Pas entre deux cartes et nombre de cartes entièrement visibles dans le cadre. */
+function measureRail(el: HTMLElement | null) {
+  const items = el?.children
+  if (!el || !items || items.length < 2) return { step: 1, shown: 1 }
+  const step = (items[1] as HTMLElement).offsetLeft - (items[0] as HTMLElement).offsetLeft || 1
+  // Le cadre contient n cartes et n - 1 écarts : on ajoute un écart pour compter juste
+  const gap = step - (items[0] as HTMLElement).offsetWidth
+  return { step, shown: Math.max(1, Math.floor((el.clientWidth + gap + 4) / step)) }
+}
+
 /**
- * Carrousel horizontal (mobile) : suit la carte affichée pendant le glissement
- * et permet d'avancer ou de reculer avec les boutons.
+ * Carrousel horizontal des autres projets (mobile : une carte, ordinateur : trois).
+ * Suit la position pendant le glissement et avance d'une carte avec les boutons.
  */
 function useRail(count: number) {
   const ref = useRef<HTMLUListElement>(null)
   const [index, setIndex] = useState(0)
-  const step = () => {
-    const items = ref.current?.children
-    if (!items || items.length < 2) return 1
-    return (items[1] as HTMLElement).offsetLeft - (items[0] as HTMLElement).offsetLeft || 1
-  }
-  const onScroll = () => {
+  const [visible, setVisible] = useState(1)
+  const sync = useCallback(() => {
     const el = ref.current
     if (!el) return
+    const { step, shown } = measureRail(el)
     const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4
-    setIndex(atEnd ? count - 1 : Math.round(el.scrollLeft / step()))
-  }
+    setVisible(shown)
+    setIndex(atEnd ? count - shown : Math.round(el.scrollLeft / step))
+  }, [count])
+  // Mesure initiale et au redimensionnement (le nombre de cartes visibles change avec la largeur)
+  useEffect(() => {
+    sync()
+    window.addEventListener('resize', sync)
+    return () => window.removeEventListener('resize', sync)
+  }, [sync])
   const go = (i: number) => {
-    const target = Math.max(0, Math.min(count - 1, i))
-    ref.current?.scrollTo({ left: target * step(), behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+    const { step, shown } = measureRail(ref.current)
+    const target = Math.max(0, Math.min(count - shown, i))
+    ref.current?.scrollTo({ left: target * step, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
-  return { ref, index, onScroll, go }
+  return { ref, index, visible, onScroll: sync, go }
 }
 
 export default function Projects() {
   const t = useT()
   const featured = projects.filter((p) => p.featured)
   const others = projects.filter((p) => !p.featured)
-  const isRail = useMediaQuery('(max-width: 720px)')
-  const { ref: railRef, index: railIndex, onScroll: onRailScroll, go } = useRail(others.length)
+  const { ref: railRef, index, visible, onScroll: onRailScroll, go } = useRail(others.length)
+  const last = Math.max(0, others.length - visible)
 
   return (
     <section className="section section-alt projects" id="projects" aria-labelledby="projects-title">
@@ -125,44 +140,40 @@ export default function Projects() {
           <h3 className="pj-subhead" id="projects-more">
             {t(ui.projects.more)}
           </h3>
-          {isRail && (
-            <div className="pj-rail-nav">
-              <span className="pj-rail-count" aria-live="polite">
-                <b>{railIndex + 1}</b> / {others.length}
-              </span>
-              <button
-                type="button"
-                className="pj-rail-btn"
-                onClick={() => go(railIndex - 1)}
-                disabled={railIndex === 0}
-                aria-label={t(ui.projects.prev)}
-              >
-                <ArrowLeftIcon />
-              </button>
-              <button
-                type="button"
-                className="pj-rail-btn"
-                onClick={() => go(railIndex + 1)}
-                disabled={railIndex === others.length - 1}
-                aria-label={t(ui.projects.next)}
-              >
-                <ArrowIcon />
-              </button>
-            </div>
-          )}
+          <div className="pj-rail-nav">
+            <span className="pj-rail-count" aria-live="polite">
+              <b>{visible > 1 ? `${index + 1}–${Math.min(others.length, index + visible)}` : index + 1}</b> / {others.length}
+            </span>
+            <button
+              type="button"
+              className="pj-rail-btn"
+              onClick={() => go(index - 1)}
+              disabled={index <= 0}
+              aria-label={t(ui.projects.prev)}
+            >
+              <ArrowLeftIcon />
+            </button>
+            <button
+              type="button"
+              className="pj-rail-btn"
+              onClick={() => go(index + 1)}
+              disabled={index >= last}
+              aria-label={t(ui.projects.next)}
+            >
+              <ArrowIcon />
+            </button>
+          </div>
         </div>
-        <ul className="pj-grid" ref={railRef} onScroll={isRail ? onRailScroll : undefined} aria-labelledby="projects-more">
+        <ul className="pj-grid" ref={railRef} onScroll={onRailScroll} aria-labelledby="projects-more">
           {others.map((p, i) => (
             <ProjectCard key={p.slug} p={p} index={i} />
           ))}
         </ul>
-        {isRail && (
-          <div className="pj-rail-progress" aria-hidden="true">
-            {others.map((p, i) => (
-              <span key={p.slug} className={i === railIndex ? 'is-on' : undefined} />
-            ))}
-          </div>
-        )}
+        <div className="pj-rail-progress" aria-hidden="true">
+          {others.map((p, i) => (
+            <span key={p.slug} className={i >= index && i < index + visible ? 'is-on' : undefined} />
+          ))}
+        </div>
       </div>
     </section>
   )
