@@ -1,8 +1,8 @@
 import { useEffect, type CSSProperties } from 'react'
 
 /**
- * Apparitions au défilement, sans bibliothèque : tout élément [data-reveal] reçoit la classe
- * .is-in quand il entre dans l'écran (une seule fois). L'effet visuel est défini dans global.css
+ * Apparitions au défilement, sans bibliothèque : tout élément [data-reveal] reçoit
+ * l'attribut data-in quand il entre dans l'écran (une seule fois). L'effet visuel est défini dans global.css
  * et neutralisé si le système demande de réduire les animations.
  * Les éléments ajoutés plus tard (filtre des certifications, changement de page) sont pris en compte.
  */
@@ -12,20 +12,20 @@ export function useRevealObserver() {
       (entries) => {
         entries.forEach((e) => {
           if (!e.isIntersecting) return
-          e.target.classList.add('is-in')
+          e.target.setAttribute('data-in', '')
           io.unobserve(e.target)
         })
       },
       { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
     )
-    const watch = (root: ParentNode) => root.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in)').forEach((el) => io.observe(el))
+    const watch = (root: ParentNode) => root.querySelectorAll<HTMLElement>('[data-reveal]:not([data-in])').forEach((el) => io.observe(el))
 
     watch(document)
     const mo = new MutationObserver((records) => {
       records.forEach((r) =>
         r.addedNodes.forEach((n) => {
           if (!(n instanceof HTMLElement)) return
-          if (n.matches('[data-reveal]:not(.is-in)')) io.observe(n)
+          if (n.matches('[data-reveal]:not([data-in])')) io.observe(n)
           watch(n)
         }),
       )
