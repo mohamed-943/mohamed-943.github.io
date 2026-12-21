@@ -94,10 +94,14 @@ export const ui = {
   certs: {
     title: { fr: 'Certifications', en: 'Certifications' },
     lead: {
-      fr: (n: number, ongoing: string) => `${n} certificats obtenus, et deux parcours en cours : ${ongoing}.`,
-      en: (n: number, ongoing: string) => `${n} certificates earned, and two programmes in progress: ${ongoing}.`,
+      fr: (n: number) => `${n} certificats obtenus, des bases de données au cloud, et deux parcours IBM en cours.`,
+      en: (n: number) => `${n} certificates earned, from databases to the cloud, and two IBM programmes in progress.`,
     },
-    and: { fr: ' et ', en: ' and ' },
+    ongoing: { fr: 'En cours', en: 'In progress' },
+    courses: {
+      fr: (done: number, total: number) => `${done}/${total}\u00a0cours`,
+      en: (done: number, total: number) => `${done}/${total}\u00a0courses`,
+    },
     all: { fr: 'Toutes', en: 'All' },
     filter: { fr: 'Filtrer par domaine', en: 'Filter by field' },
     featured: { fr: 'Mise en avant', en: 'Highlighted' },

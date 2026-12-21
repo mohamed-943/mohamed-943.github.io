@@ -108,6 +108,6 @@ export const certifications: Certification[] = [
 ]
 
 export const inProgress = [
-  { title: 'IBM AI Engineering', progress: { fr: '1 / 13 cours', en: '1 / 13 courses' } },
-  { title: 'IBM Data Science', progress: { fr: '3 / 12 cours', en: '3 / 12 courses' } },
+  { title: 'IBM AI Engineering', done: 1, total: 13 },
+  { title: 'IBM Data Science', done: 3, total: 12 },
 ]

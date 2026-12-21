@@ -36,7 +36,7 @@ export default function Certifications() {
     if (expanded) document.getElementById('certifications')?.scrollIntoView({ block: 'start' })
     setExpanded(!expanded)
   }
-  const ongoing = inProgress.map((p) => `${p.title} (${t(p.progress)})`).join(t(ui.certs.and))
+  const count = (f: Filter) => (f === 'all' ? certifications.length : certifications.filter((c) => c.domain === f).length)
 
   return (
     <section className="section certs" id="certifications" aria-labelledby="certifications-title">
@@ -46,13 +46,40 @@ export default function Certifications() {
           label={t(ui.certs.title)}
           titleId="certifications-title"
           title={t(ui.certs.title)}
-          lead={ui.certs.lead[lang](certifications.length, ongoing)}
+          lead={ui.certs.lead[lang](certifications.length)}
         />
+
+        <div className="ct-ongoing" data-reveal>
+          <p className="ct-ongoing-label">
+            <span className="ct-pulse" aria-hidden="true" />
+            {t(ui.certs.ongoing)}
+          </p>
+          <ul className="ct-ongoing-list">
+            {inProgress.map((p) => (
+              <li key={p.title} className="ct-track">
+                <span className="ct-track-title">{p.title}</span>
+                <span className="ct-track-count">{ui.certs.courses[lang](p.done, p.total)}</span>
+                <span
+                  className="ct-bar"
+                  role="progressbar"
+                  aria-label={p.title}
+                  aria-valuemin={0}
+                  aria-valuemax={p.total}
+                  aria-valuenow={p.done}
+                  aria-valuetext={ui.certs.courses[lang](p.done, p.total)}
+                >
+                  <span style={{ width: `${(p.done / p.total) * 100}%` }} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <div className="ct-filters" role="group" aria-label={t(ui.certs.filter)} data-reveal>
           {FILTERS.map((f) => (
             <button key={f} className="ct-filter" aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {t(f === 'all' ? ui.certs.all : ui.certDomains[f])}
+              <span className="ct-filter-n">{count(f)}</span>
             </button>
           ))}
         </div>
@@ -61,7 +88,7 @@ export default function Certifications() {
         <ul className="ct-grid" id="ct-list" key={filter} aria-live="polite">
           {visible.map((c, i) => (
             <li key={t(c.title)} data-reveal style={stagger(i, 45)}>
-              <article className={`ct-card card${c.featured ? ' is-featured' : ''}`}>
+              <article className={`ct-card${c.featured ? ' is-featured' : ''}`}>
                 <p className="ct-domain">{t(ui.certDomains[c.domain])}</p>
                 <h3 className="ct-title">{t(c.title)}</h3>
                 <p className="ct-meta">
