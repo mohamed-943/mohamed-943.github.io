@@ -107,11 +107,16 @@
 .cs-layout {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 72px);
+  gap: clamp(48px, 7vw, 80px) clamp(32px, 5vw, 72px);
   padding-block: clamp(56px, 8vw, 104px);
 }
+/* Les étapes sont placées directement dans la grille de la page :
+   les étapes larges (schéma, captures) prennent les deux colonnes, les autres la colonne de droite.
+   La fiche de gauche reste collante le long des deux premières étapes, sans recouvrir le schéma. */
 .cs-aside {
   position: relative;
+  grid-column: 1;
+  grid-row: 1 / span 2;
 }
 .cs-facts {
   position: sticky;
@@ -139,10 +144,13 @@
 }
 
 .cs-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(48px, 7vw, 80px);
-  min-width: 0;
+  display: contents;
+}
+.cs-step {
+  grid-column: 2;
+}
+.cs-step.cs-step-wide {
+  grid-column: 1 / -1;
 }
 /* min-width: 0 : le schéma (SVG large) défile dans son cadre au lieu d'élargir la page */
 .cs-step,
@@ -289,6 +297,12 @@
 @media (max-width: 900px) {
   .cs-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-aside,
+  .cs-step,
+  .cs-step.cs-step-wide {
+    grid-column: 1;
+    grid-row: auto;
   }
   .cs-facts {
     position: static;

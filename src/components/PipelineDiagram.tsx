@@ -14,6 +14,8 @@ const BH = 56
 const CW = 178
 const RH = 84
 const PAD = 24
+/** Caractères (police mono 11 px) qui tiennent dans un cadre de largeur BW */
+const SUB_MAX = 17
 
 export default function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -96,7 +98,13 @@ export default function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
                   {t(n.label)}
                 </text>
                 {n.sub && (
-                  <text x="14" y="42" className="pl-sub">
+                  <text
+                    x="14"
+                    y="42"
+                    className="pl-sub"
+                    // Sous-titre trop long pour le cadre : resserré pour tenir dedans
+                    {...(t(n.sub).length > SUB_MAX ? { textLength: BW - 24, lengthAdjust: 'spacingAndGlyphs' } : {})}
+                  >
                     {t(n.sub)}
                   </text>
                 )}
