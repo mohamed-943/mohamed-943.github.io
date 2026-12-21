@@ -99,6 +99,10 @@ const BY_NAME: Record<string, SimpleIcon> = {
 
 /** Logo d'une technologie à partir de son nom affiché (« React 18 », « Docker Compose »…). */
 export function techIcon(name: string): SimpleIcon | undefined {
-  const n = name.toLowerCase().trim()
+  // Le texte traduit peut contenir un trait d'union insécable (voir tr dans src/i18n)
+  const n = name
+    .replace(/\u2011/g, '-')
+    .toLowerCase()
+    .trim()
   return BY_NAME[n] ?? BY_NAME[n.split(/[\s·]+/)[0]]
 }

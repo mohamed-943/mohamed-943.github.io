@@ -9,13 +9,24 @@ export const isLang = (v: unknown): v is Lang => v === 'fr' || v === 'en'
 export type Txt = string | { readonly fr: string; readonly en: string }
 
 /**
- * Typographie française : espace insécable avant « : ; ! ? » » et après « « »,
+ * Typographie française : espace insécable avant « : ; ! ? » % $ € », après « « » et dans les milliers,
  * pour que la ponctuation ne parte jamais seule en début de ligne.
  */
-const frTypo = (s: string) => s.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')
+const frTypo = (s: string) =>
+  s
+    .replace(/ ([:;!?»%$€])/g, '\u00a0$1')
+    .replace(/« /g, '«\u00a0')
+    // milliers : « 100 000 » ne se coupe pas en deux
+    .replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0')
+
+/**
+ * Trait d'union insécable quand une des deux parties est courte (e-commerce, LCB-FT, pré-rempli) :
+ * évite « e- » ou « LCB- » seul en fin de ligne.
+ */
+const keepHyphens = (s: string) => s.replace(/(?<=(?:^|[^\p{L}])\p{L}{1,3})-(?=\p{L})|(?<=\p{L})-(?=\p{L}{1,3}(?:[^\p{L}]|$))/gu, '\u2011')
 
 export const tr = (t: Txt, lang: Lang): string => {
-  const s = typeof t === 'string' ? t : t[lang]
+  const s = keepHyphens(typeof t === 'string' ? t : t[lang])
   return lang === 'fr' ? frTypo(s) : s
 }
 
