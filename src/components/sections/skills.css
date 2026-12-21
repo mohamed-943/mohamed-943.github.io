@@ -50,8 +50,101 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 640px) {
-  .sk-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* ── Mobile : accordéon dans un seul panneau ───────────── */
+.sk-grid.is-accordion {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.sk-item + .sk-item {
+  border-top: 1px solid var(--line);
+}
+.sk-item .sk-name {
+  display: block;
+  font-size: 1rem;
+}
+.sk-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  text-align: left;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s;
+}
+.sk-toggle:active {
+  background: var(--surface-2);
+}
+.sk-toggle .sk-num {
+  flex: none;
+}
+.sk-label {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.sk-label small {
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.sk-preview {
+  display: flex;
+  gap: 6px;
+  transition: opacity 0.25s;
+}
+.sk-preview .tech-logo {
+  width: 15px;
+  height: 15px;
+}
+.sk-item.is-open .sk-preview {
+  opacity: 0;
+}
+.sk-chevron {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 4px 4px 2px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.3s var(--ease-out);
+}
+.sk-item.is-open .sk-chevron {
+  margin-bottom: -4px;
+  transform: rotate(-135deg);
+  border-color: var(--accent);
+}
+/* Ouverture animée sans mesurer la hauteur : grille 0fr → 1fr */
+.sk-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s var(--ease-out);
+}
+.sk-item.is-open .sk-panel {
+  grid-template-rows: 1fr;
+}
+.sk-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.sk-panel .tag-list {
+  gap: 6px;
+  padding: 0 16px 16px 44px;
+}
+.sk-panel .tag {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 0.76rem;
 }

@@ -82,6 +82,7 @@ export const ui = {
       en: 'The tools I have used in internships or projects. Dashed ones are still being learned.',
     },
     learning: { fr: '(en apprentissage)', en: '(learning)' },
+    tools: { fr: (n: number) => `${n} outils`, en: (n: number) => `${n} tools` },
   },
   certs: {
     title: { fr: 'Certifications', en: 'Certifications' },
