@@ -74,6 +74,10 @@ export const ui = {
     },
     work: { fr: 'Expériences', en: 'Work experience' },
     stack: { fr: 'Technologies', en: 'Technologies' },
+    details: {
+      fr: (n: number) => `${n} réalisations`,
+      en: (n: number) => `${n} achievements`,
+    },
   },
   skills: {
     title: { fr: 'Compétences', en: 'Skills' },
@@ -152,6 +156,10 @@ export const ui = {
     period: { fr: 'Période', en: 'Period' },
     context: { fr: 'Contexte', en: 'Context' },
     stack: { fr: 'Technologies', en: 'Technologies' },
+    details: {
+      fr: (n: number) => `${n} réalisations`,
+      en: (n: number) => `${n} achievements`,
+    },
   },
   pipeline: {
     scroll: { fr: 'Schéma d’architecture, défilable horizontalement', en: 'Architecture diagram, scrolls horizontally' },

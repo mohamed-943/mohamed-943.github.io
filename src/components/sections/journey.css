@@ -158,3 +158,86 @@
     gap: 6px;
   }
 }
+
+/* ── Mobile : cartes dépliables ─────────────────────────── */
+.jr-list.is-accordion .jr-card {
+  display: block;
+  padding: 0;
+}
+.jr-head {
+  font: inherit;
+}
+.jr-toggle {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 16px 48px 16px 18px;
+  text-align: left;
+  color: inherit;
+  border-radius: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.jr-toggle .jr-role {
+  display: block;
+}
+.jr-toggle .jr-company {
+  display: block;
+  margin: 0;
+}
+.jr-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  transition: opacity 0.25s;
+}
+.jr-preview {
+  display: flex;
+  gap: 6px;
+}
+.jr-preview .tech-logo {
+  width: 15px;
+  height: 15px;
+}
+.jr-item.is-open .jr-summary {
+  display: none;
+}
+.jr-chevron {
+  position: absolute;
+  top: 24px;
+  right: 20px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.3s var(--ease-out);
+}
+.jr-item.is-open .jr-chevron {
+  top: 28px;
+  transform: rotate(-135deg);
+  border-color: var(--accent);
+}
+/* Ouverture animée : grille 0fr → 1fr */
+.jr-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s var(--ease-out);
+}
+.jr-item.is-open .jr-panel {
+  grid-template-rows: 1fr;
+}
+.jr-panel > div {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 18px;
+}
+.jr-item.is-open .jr-panel > div {
+  padding-bottom: 20px;
+}
