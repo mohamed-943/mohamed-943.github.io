@@ -135,15 +135,22 @@ export default function Hero() {
             <Link className="btn btn-primary" to={paths.home(lang, 'projects')}>
               {t(ui.hero.seeProjects)} <ArrowIcon />
             </Link>
-            <a className="btn btn-ghost" href={asset(profile.cv.dataIa)} download>
-              <DownloadIcon /> {t(ui.hero.cvDataIa)}
-            </a>
-            <a className="btn btn-ghost" href={asset(profile.cv.ai)} download>
-              <DownloadIcon /> {t(ui.hero.cvAi)}
-            </a>
-            <a className="btn btn-ghost" href={asset(profile.cv.data)} download>
-              <DownloadIcon /> {t(ui.hero.cvData)}
-            </a>
+            {/* Les trois CV réunis dans un seul bloc : une ligne de boutons au lieu de deux */}
+            <div className="hero-cv" role="group" aria-label={t(ui.hero.cvGroup)}>
+              <span className="hero-cv-label" aria-hidden="true">
+                <DownloadIcon /> <span className="hero-cv-short">{t(ui.hero.cvLabel)}</span>
+                <span className="hero-cv-long">{t(ui.hero.cvGroup)}</span>
+              </span>
+              <a href={asset(profile.cv.dataIa)} download aria-label={t(ui.hero.cvDataIa)}>
+                {t(ui.hero.cvShortDataIa)}
+              </a>
+              <a href={asset(profile.cv.ai)} download aria-label={t(ui.hero.cvAi)}>
+                AI Engineer
+              </a>
+              <a href={asset(profile.cv.data)} download aria-label={t(ui.hero.cvData)}>
+                Data Engineer
+              </a>
+            </div>
           </div>
 
           <div className="hero-meta" data-reveal style={stagger(5)}>
