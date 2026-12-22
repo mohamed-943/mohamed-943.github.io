@@ -680,8 +680,8 @@ const all: Project[] = [
         en: 'How documents are chunked affects answer quality more than the choice of model.',
       },
     ],
-    repo: `${GH}/docmind-rag`,
-    repoPublished: false,
+    repo: `${GH}/DocMind`,
+    repoPublished: true,
     screenshots: [],
   },
   {
@@ -832,8 +832,8 @@ const all: Project[] = [
         en: 'Learning a new field fast, with an agent that stays cautious by design.',
       },
     ],
-    repo: `${GH}/alpaca-trading-agent`,
-    repoPublished: false,
+    repo: `${GH}/aplaca_hackhatton`,
+    repoPublished: true,
     screenshots: [],
   },
 ]
