@@ -5,7 +5,8 @@ import type { Txt } from '../i18n'
 
 export type { Txt }
 
-export type CoverKind = 'reputation' | 'clinical' | 'sentinel' | 'rag' | 'energy' | 'trading' | 'battery' | 'cloud' | 'devsecops' | 'scrum'
+export type CoverKind =
+  'reputation' | 'clinical' | 'sentinel' | 'rag' | 'energy' | 'trading' | 'battery' | 'cloud' | 'devsecops' | 'scrum' | 'voice'
 
 export type Domain = 'ai' | 'data' | 'security' | 'web' | 'cloud' | 'pm'
 

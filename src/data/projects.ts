@@ -93,6 +93,114 @@ const all: Project[] = [
     screenshots: [],
   },
   {
+    slug: 'j-one-robot',
+    title: { fr: 'J-ONE — un robot humanoïde qui converse', en: 'J-ONE — a humanoid robot that holds a conversation' },
+    summary: {
+      fr: 'Le robot Unitree G1 de l’école écoute, comprend et répond à voix haute, en français et en anglais, sans clavier ni écran.',
+      en: 'The school’s Unitree G1 robot listens, understands and answers aloud, in French and English, with no keyboard or screen.',
+    },
+    period: { fr: 'oct. – déc. 2026', en: 'Oct – Dec 2026' },
+    context: { fr: 'Projet d’école, HESTIM · équipe de 4', en: 'School project, HESTIM · team of 4' },
+    domains: ['ai'],
+    cover: 'voice',
+    problem: {
+      fr: 'Faire converser un robot humanoïde en temps réel, avec un calcul embarqué limité (Jetson Orin), une salle bruyante et une connexion pas toujours disponible. Le robot ne doit ni répondre à ses propres paroles, ni réagir aux conversations autour de lui, ni toucher au contrôle moteur.',
+      en: 'Make a humanoid robot hold a real-time conversation with limited onboard compute (Jetson Orin), a noisy room and a connection that is not always there. The robot must not answer its own voice, react to people talking nearby, or touch motor control.',
+    },
+    approach: [
+      {
+        fr: 'Pipeline vocal découpé en modules : détection de parole (Silero VAD), transcription locale (Whisper large-v3-turbo), filtre, LLM, synthèse vocale (Piper), lecture sur le haut-parleur du robot.',
+        en: 'Voice pipeline split into modules: speech detection (Silero VAD), local transcription (Whisper large-v3-turbo), filter, LLM, speech synthesis (Piper), playback on the robot’s speaker.',
+      },
+      {
+        fr: 'Whisper compilé avec CUDA (whisper.cpp) pour tourner sur le GPU de la Jetson : une phrase de 3 s est transcrite en 0,8 s au lieu de 3,4 à 4,6 s sur le processeur.',
+        en: 'Whisper compiled with CUDA (whisper.cpp) to run on the Jetson GPU: a 3 s sentence is transcribed in 0.8 s instead of 3.4 to 4.6 s on the CPU.',
+      },
+      {
+        fr: 'Routeur LLM : Claude Haiku dans le cloud, bascule automatique sur Qwen3 4B en local (Ollama) si la réponse tarde ou si le réseau tombe. Seul le texte part dans le cloud, jamais l’audio.',
+        en: 'LLM router: Claude Haiku in the cloud, automatic fallback to a local Qwen3 4B (Ollama) when the answer is slow or the network drops. Only text goes to the cloud, never audio.',
+      },
+      {
+        fr: 'Réponse lue phrase par phrase pendant que le LLM écrit la suite, pour réduire l’attente. Barge-in : on peut interrompre le robot pendant qu’il parle, et ses propres mots sont reconnus comme de l’écho.',
+        en: 'Answers are spoken sentence by sentence while the LLM writes the rest, to cut waiting time. Barge-in: the robot can be interrupted while speaking, and its own words are recognised as echo.',
+      },
+      {
+        fr: 'Chaque réglage décidé sur une mesure : fenêtre d’analyse de Whisper, silence de fin de phrase, une phrase de contexte par langue pour que « Sibo » soit bien reconnu.',
+        en: 'Every setting decided on a measurement: Whisper’s analysis window, end-of-sentence silence, one context sentence per language so that “Sibo” is recognised.',
+      },
+      {
+        fr: 'Volet recherche : un Transformer de reconnaissance vocale écrit à la main (3,6 M de paramètres, loss CTC), entraîné de zéro sur 894 h de parole. Son WER passe de 72,5 % à 43,3 % sur le test officiel.',
+        en: 'Research track: a hand-written speech recognition Transformer (3.6M parameters, CTC loss), trained from scratch on 894 h of speech. Its WER drops from 72.5% to 43.3% on the official test set.',
+      },
+    ],
+    pipeline: {
+      caption: {
+        fr: 'Tout tourne sur la Jetson du robot, sauf le LLM principal ; sans Internet, le LLM local prend le relais.',
+        en: 'Everything runs on the robot’s Jetson except the main LLM; without Internet, the local LLM takes over.',
+      },
+      nodes: [
+        { id: 'mic', label: { fr: 'Micro G1', en: 'G1 mic' }, sub: 'Silero VAD', col: 0, row: 0.5 },
+        { id: 'stt', label: { fr: 'Transcription', en: 'Transcription' }, sub: 'Whisper · GPU', col: 1, row: 0.5 },
+        { id: 'filter', label: { fr: 'Filtre', en: 'Filter' }, sub: { fr: 'bruit, écho', en: 'noise, echo' }, col: 2, row: 0.5 },
+        {
+          id: 'router',
+          label: { fr: 'Routeur', en: 'Router' },
+          sub: { fr: 'bascule auto', en: 'auto fallback' },
+          col: 3,
+          row: 0.5,
+          accent: true,
+        },
+        { id: 'cloud', label: 'Claude Haiku', sub: 'cloud', col: 4, row: 0 },
+        { id: 'local', label: 'Qwen3 4B', sub: 'Ollama · local', col: 4, row: 1 },
+        { id: 'tts', label: { fr: 'Voix', en: 'Voice' }, sub: 'Piper · PlayStream', col: 5, row: 0.5 },
+      ],
+      edges: [
+        ['mic', 'stt'],
+        ['stt', 'filter'],
+        ['filter', 'router'],
+        ['router', 'cloud'],
+        ['router', 'local'],
+        ['cloud', 'tts'],
+        ['local', 'tts'],
+      ],
+    },
+    stack: [
+      'Python',
+      'Whisper',
+      'Silero VAD',
+      'Claude API',
+      'Ollama · Qwen3',
+      'Piper TTS',
+      'PyTorch',
+      'pytest',
+      'Jetson Orin',
+      'Unitree SDK',
+    ],
+    metrics: [
+      { value: '1,6 %', label: { fr: 'de WER sur le corpus du robot', en: 'WER on the robot corpus' } },
+      { value: '0,8 s', label: { fr: 'pour transcrire une phrase de 3 s', en: 'to transcribe a 3 s sentence' } },
+      { value: '16/16', label: { fr: 'commandes « Sibo… » reconnues', en: '“Sibo…” commands recognised' } },
+      { value: '104', label: { fr: 'tests automatiques, sans matériel', en: 'automated tests, no hardware needed' } },
+    ],
+    lessons: [
+      {
+        fr: 'Mesurer avant d’optimiser : plusieurs intuitions se sont révélées fausses, comme donner le seul mot « Sibo » à Whisper, qui le faisait disparaître des transcriptions.',
+        en: 'Measure before optimising: several hunches turned out wrong, such as giving Whisper the single word “Sibo”, which made it vanish from transcripts.',
+      },
+      {
+        fr: 'L’embarqué impose ses contraintes : il a fallu compiler whisper.cpp et contourner un gestionnaire de paquets cassé. La portabilité des dépendances se vérifie dès le départ.',
+        en: 'Embedded hardware sets its own rules: we had to compile whisper.cpp and work around a broken package manager. Dependency portability must be checked from day one.',
+      },
+      {
+        fr: 'Les données d’abord : le même modèle a divisé son erreur par deux avec 47 fois plus de données.',
+        en: 'Data first: the same model halved its error with 47 times more data.',
+      },
+    ],
+    repo: `${GH}/projet-J-ONE`,
+    repoPublished: true,
+    screenshots: [],
+  },
+  {
     slug: 'aws-microservices',
     title: { fr: 'Du monolithe aux microservices sur AWS', en: 'From monolith to microservices on AWS' },
     summary: {
@@ -842,6 +950,7 @@ const all: Project[] = [
 const ORDER = [
   'batteries-ve',
   'reputation-check',
+  'j-one-robot',
   'aws-microservices',
   'devsecops',
   'orientation-clinique',

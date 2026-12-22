@@ -1,28 +1,21 @@
-import type { JSX } from 'react'
+import { lazy, Suspense, type ComponentType } from 'react'
 import type { CoverKind } from '../../data/types'
-import ReputationCover from './ReputationCover'
-import ClinicalCover from './ClinicalCover'
-import SentinelCover from './SentinelCover'
-import RagCover from './RagCover'
-import EnergyCover from './EnergyCover'
-import TradingCover from './TradingCover'
-import BatteryCover from './BatteryCover'
-import CloudCover from './CloudCover'
-import DevSecOpsCover from './DevSecOpsCover'
-import ScrumCover from './ScrumCover'
 import './covers.css'
 
-const MAP: Record<CoverKind, (p: { active: boolean }) => JSX.Element> = {
-  reputation: ReputationCover,
-  clinical: ClinicalCover,
-  sentinel: SentinelCover,
-  rag: RagCover,
-  energy: EnergyCover,
-  trading: TradingCover,
-  battery: BatteryCover,
-  cloud: CloudCover,
-  devsecops: DevSecOpsCover,
-  scrum: ScrumCover,
+// Chaque couverture est chargée à la demande, dans son propre fichier : le JS principal reste léger.
+// En attendant, le cadre sombre de .cover s'affiche seul.
+const MAP: Record<CoverKind, ComponentType<{ active: boolean }>> = {
+  reputation: lazy(() => import('./ReputationCover')),
+  clinical: lazy(() => import('./ClinicalCover')),
+  sentinel: lazy(() => import('./SentinelCover')),
+  rag: lazy(() => import('./RagCover')),
+  energy: lazy(() => import('./EnergyCover')),
+  trading: lazy(() => import('./TradingCover')),
+  battery: lazy(() => import('./BatteryCover')),
+  cloud: lazy(() => import('./CloudCover')),
+  devsecops: lazy(() => import('./DevSecOpsCover')),
+  scrum: lazy(() => import('./ScrumCover')),
+  voice: lazy(() => import('./VoiceCover')),
 }
 
 /** Couverture animée (motion design SVG + GSAP) d'un projet. */
@@ -30,7 +23,9 @@ export default function ProjectCover({ kind, active = true, className = '' }: { 
   const Cover = MAP[kind]
   return (
     <div className={`cover ${className}`}>
-      <Cover active={active} />
+      <Suspense fallback={null}>
+        <Cover active={active} />
+      </Suspense>
     </div>
   )
 }
